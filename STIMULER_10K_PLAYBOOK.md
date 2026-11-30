@@ -154,7 +154,7 @@ flowchart LR
 > 
 > Best,  
 > Aditya Nikam  
-> adiityaa.nikam@gmail.com | [GitHub](https://github.com/adityaa-nikam/stimuler-growth-workflows)
+> adiityaa.nikam@gmail.com | [LinkedIn](https://www.linkedin.com/in/adityaanikam/) | [GitHub](https://github.com/adityaa-nikam/stimuler-growth-workflows)
 
 ---
 

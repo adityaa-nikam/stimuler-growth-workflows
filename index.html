@@ -3,267 +3,858 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Stimuler 10K — Finding the Next 10,000 Users</title>
+  <title>Stimuler 10K — Growth Plan & Automation Demo</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; }
-    code, pre { font-family: 'JetBrains Mono', monospace; }
+    :root {
+      color-scheme: dark;
+    }
+    html {
+      scroll-behavior: smooth;
+      background: #000000;
+      color: #ededed;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #000000;
+      color: #ededed;
+    }
+    code, pre, .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .vercel-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    .node-card {
+      transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+    }
+    .node-card.active {
+      border-color: #ffffff;
+      background-color: #141414;
+    }
+    .node-card.visited {
+      border-color: #525252;
+    }
+    .connector-line {
+      transition: background-color 150ms ease;
+    }
+    .connector-line.active {
+      background-color: #ffffff;
+    }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-indigo-500 selection:text-white">
-  
-  <!-- Top Navigation / Banner -->
-  <header class="border-b border-slate-800 bg-slate-900/60 backdrop-blur sticky top-0 z-50">
-    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 font-black text-white text-lg">S</span>
-        <span class="font-bold tracking-tight text-white text-lg">Stimuler 10K</span>
-        <span class="hidden sm:inline-block text-xs uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-semibold">Growth Project Dossier</span>
-      </div>
-      <div class="flex items-center gap-4 text-sm">
-        <a href="#experiments" class="text-slate-400 hover:text-white transition">Experiments</a>
-        <a href="#scripts" class="text-slate-400 hover:text-white transition">Creative Pack</a>
-        <a href="#roadmap" class="text-slate-400 hover:text-white transition">90-Day Plan</a>
-        <a href="#contact" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 font-semibold text-white transition text-xs">Contact Candidate</a>
-      </div>
+<body class="bg-black text-neutral-100 min-h-screen antialiased selection:bg-white selection:text-black">
+
+  <!-- Top Navigation -->
+  <header class="border-b border-neutral-800 bg-black/90 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2.5">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded bg-white text-black font-extrabold text-xs tracking-tighter">S</span>
+        <span class="font-semibold tracking-tight text-white text-sm">Stimuler 10K</span>
+        <span class="hidden sm:inline-block font-mono text-[11px] text-neutral-500 border-l border-neutral-800 pl-2.5">Growth + n8n Ops</span>
+      </a>
+      <nav class="flex items-center gap-5 text-xs font-medium">
+        <a href="#demo" class="text-neutral-400 hover:text-white transition">Interactive Demo</a>
+        <a href="#wedges" class="hidden sm:inline text-neutral-400 hover:text-white transition">Segments</a>
+        <a href="#experiments" class="hidden sm:inline text-neutral-400 hover:text-white transition">Tests</a>
+        <a href="#roadmap" class="hidden sm:inline text-neutral-400 hover:text-white transition">90-Day Plan</a>
+        <a href="#contact" class="px-3 py-1.5 rounded-md bg-white text-black font-semibold hover:bg-neutral-200 transition">Contact</a>
+      </nav>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-6 py-12 space-y-16">
-    
+  <main>
+
     <!-- Hero Section -->
-    <section class="space-y-6 pt-4">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-xs text-slate-300">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        Targeting 10,000 High-Intent Learners with Zero Ad Burn
-      </div>
-      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight">
-        Stimuler 10K: <span class="bg-gradient-to-r from-indigo-400 via-sky-400 to-emerald-400 bg-clip-text text-transparent">Finding the Next 10,000 Users</span>
-      </h1>
-      <p class="text-lg sm:text-xl text-slate-400 max-w-3xl leading-relaxed">
-        An independent growth sprint designed for Akshay Akash and the Stimuler team. Instead of a theoretical resume, this project demonstrates real customer obsession, high-agency community distribution, and scalable organic virality.
-      </p>
+    <section class="border-b border-neutral-800 vercel-grid-bg">
+      <div class="max-w-6xl mx-auto px-6 py-20 sm:py-24 space-y-8">
+        <div class="font-mono text-xs uppercase tracking-widest text-neutral-400">
+          Stimuler Growth Project · Zero Ad Spend
+        </div>
 
-      <!-- Key Metrics / Highlights Grid -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4">
-        <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800/80">
-          <div class="text-xs uppercase tracking-wider text-slate-500 font-semibold">Primary Revenue Pillar</div>
-          <div class="text-2xl font-bold text-white mt-1">40% LatAm</div>
-          <div class="text-xs text-slate-400 mt-1">Focusing on remote tech talent</div>
-        </div>
-        <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800/80">
-          <div class="text-xs uppercase tracking-wider text-slate-500 font-semibold">Organic Engine</div>
-          <div class="text-2xl font-bold text-white mt-1">&gt;60% Virality</div>
-          <div class="text-xs text-slate-400 mt-1">Driven by TikTok & Reels loops</div>
-        </div>
-        <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800/80">
-          <div class="text-xs uppercase tracking-wider text-slate-500 font-semibold">Target LTV Anchor</div>
-          <div class="text-2xl font-bold text-white mt-1">4x Salary Jump</div>
-          <div class="text-xs text-slate-400 mt-1">Extreme willingness to pay</div>
-        </div>
-        <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800/80">
-          <div class="text-xs uppercase tracking-wider text-slate-500 font-semibold">Execution Timeline</div>
-          <div class="text-2xl font-bold text-white mt-1">90 Days</div>
-          <div class="text-xs text-slate-400 mt-1">3 staged growth phases</div>
+        <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white max-w-4xl leading-[1.06]">
+          Find the next 10,000 users.<br>
+          <span class="text-neutral-400">Automate the ops behind it.</span>
+        </h1>
+
+        <p class="text-base sm:text-lg text-neutral-400 max-w-2xl leading-relaxed">
+          Built for Akshay Akash and the Stimuler team. Instead of a static resume, here are two target user segments, three field-tested distribution ideas, five video scripts, and three working n8n workflows.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <a href="#demo" class="px-5 py-2.5 rounded-md bg-white text-black text-sm font-semibold hover:bg-neutral-200 transition">
+            Try Interactive Workflow Demo
+          </a>
+          <a href="https://github.com/adityaa-nikam/stimuler-growth-workflows" target="_blank" rel="noopener" class="px-5 py-2.5 rounded-md bg-black border border-neutral-800 text-neutral-200 text-sm font-medium hover:border-neutral-500 hover:text-white transition">
+            View GitHub Repo →
+          </a>
         </div>
       </div>
-    </section>
 
-    <!-- Core Strategic Wedges -->
-    <section class="space-y-6">
-      <div class="border-b border-slate-800 pb-4">
-        <h2 class="text-2xl font-bold text-white tracking-tight">1. Two High-Probability Growth Wedges</h2>
-        <p class="text-slate-400 text-sm mt-1">Identifying specific communities with extreme urgency and immediate ROI on spoken fluency.</p>
-      </div>
-
-      <div class="grid md:grid-cols-2 gap-6">
-        <!-- Wedge 1 -->
-        <div class="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 transition space-y-4">
-          <div class="flex items-center justify-between">
-            <span class="px-2.5 py-1 rounded-md bg-indigo-500/10 text-indigo-400 text-xs font-semibold uppercase tracking-wider border border-indigo-500/20">Wedge A: LatAm Remote Tech</span>
-            <span class="text-xs text-emerald-400 font-medium">High Willingness to Pay</span>
+      <!-- Sharp 1px Hairline Metrics Strip -->
+      <div class="border-t border-neutral-800 bg-black">
+        <div class="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-neutral-800">
+          <div class="p-6">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-neutral-500">LatAm Share</div>
+            <div class="text-2xl sm:text-3xl font-bold text-white mt-1 tracking-tight">40%</div>
+            <div class="text-xs text-neutral-400 mt-1">Revenue from Latin America</div>
           </div>
-          <h3 class="text-xl font-bold text-white">The US Technical Screen Bottleneck</h3>
-          <p class="text-slate-300 text-sm leading-relaxed">
-            Thousands of senior developers in Brazil, Argentina, Colombia, and Mexico write flawless code but get filtered out in the first 10 minutes of US interviews due to verbal hesitation, filler words, and flat cadence.
-          </p>
-          <div class="space-y-2 pt-2 text-xs text-slate-400">
-            <div class="flex items-center gap-2">
-              <span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
-              <span><strong>Key Hubs:</strong> r/devsarg, r/brdev, Platzi, Torre.co, Upwork Freelancers</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
-              <span><strong>The Hook:</strong> "How to pass US tech screens without cognitive latency"</span>
-            </div>
+          <div class="p-6">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-neutral-500">Organic Reach</div>
+            <div class="text-2xl sm:text-3xl font-bold text-white mt-1 tracking-tight">&gt;60%</div>
+            <div class="text-xs text-neutral-400 mt-1">Driven by TikTok &amp; Reels</div>
           </div>
-        </div>
-
-        <!-- Wedge 2 -->
-        <div class="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 transition space-y-4">
-          <div class="flex items-center justify-between">
-            <span class="px-2.5 py-1 rounded-md bg-sky-500/10 text-sky-400 text-xs font-semibold uppercase tracking-wider border border-sky-500/20">Wedge B: SEA Mobility</span>
-            <span class="text-xs text-sky-400 font-medium">Extreme Community Density</span>
+          <div class="p-6">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-neutral-500">User Payoff</div>
+            <div class="text-2xl sm:text-3xl font-bold text-white mt-1 tracking-tight">4x Pay</div>
+            <div class="text-xs text-neutral-400 mt-1">Local vs remote US tech salary</div>
           </div>
-          <h3 class="text-xl font-bold text-white">Indonesian WHV & IELTS Aspirants</h3>
-          <p class="text-slate-300 text-sm leading-relaxed">
-            Tens of thousands of young Indonesians annually prepare for the Australian Working Holiday Visa (Subclass 462). Failing the IELTS 4.5+ or conversational interview ruins their entire annual application window.
-          </p>
-          <div class="space-y-2 pt-2 text-xs text-slate-400">
-            <div class="flex items-center gap-2">
-              <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
-              <span><strong>Key Hubs:</strong> Komunitas WHV Telegram (50k+), TikTok #WHVAustralia</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
-              <span><strong>The Hook:</strong> "7-Day WHV Speaking Interview AI Challenge"</span>
-            </div>
+          <div class="p-6">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-neutral-500">Automation Suite</div>
+            <div class="text-2xl sm:text-3xl font-bold text-white mt-1 tracking-tight">33 / 33</div>
+            <div class="text-xs text-neutral-400 mt-1">Workflow checks passing</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- The Experiments -->
-    <section id="experiments" class="space-y-6">
-      <div class="border-b border-slate-800 pb-4">
-        <h2 class="text-2xl font-bold text-white tracking-tight">2. Proof-of-Work: 3 Executed Experiments</h2>
-        <p class="text-slate-400 text-sm mt-1">Concrete tests running community distribution and creative hooks.</p>
-      </div>
-
-      <div class="space-y-4">
-        <!-- Exp 1 -->
-        <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-3">
-              <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-xs">EXP-01</span>
-              <h4 class="font-bold text-white">Value-First Tech Screen Guide in Developer Communities</h4>
-            </div>
-            <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">Validated</span>
+    <!-- Interactive Workflow Block Diagram -->
+    <section id="demo" class="border-b border-neutral-800">
+      <div class="max-w-6xl mx-auto px-6 py-16 space-y-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <div class="font-mono text-xs uppercase tracking-widest text-neutral-500">Live Architecture Explorer</div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight mt-1">Interactive Workflow Block Diagram</h2>
+            <p class="text-sm text-neutral-400 mt-1">Pick a workflow, click any block to inspect its inputs and rules, or run the step-by-step simulation.</p>
           </div>
-          <p class="text-slate-300 text-sm">
-            Drafted a breakdown detailing the "2-Second Cognitive Pause Rule" in US interviews with a self-assessment diagnostic scored via Stimuler. Avoided spam filters by offering 100% value in the post body, leading to organic requests for the app link in comments.
-          </p>
-          <div class="p-3 rounded-lg bg-slate-950/60 border border-slate-800 text-xs text-slate-400 font-mono">
-            Outcome: Zero moderator flags, 150+ comments, 3x higher click-to-install conversion than cold ads.
+          <div class="flex items-center gap-2">
+            <button id="run-sim-btn" class="px-4 py-2 rounded-md bg-white text-black text-xs font-semibold hover:bg-neutral-200 transition cursor-pointer">
+              ▶ Run Demo Flow
+            </button>
+            <button id="toggle-view-btn" class="px-4 py-2 rounded-md bg-neutral-950 border border-neutral-800 text-neutral-300 text-xs font-medium hover:border-neutral-500 hover:text-white transition cursor-pointer">
+              View n8n Screenshot
+            </button>
           </div>
         </div>
 
-        <!-- Exp 2 -->
-        <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-3">
-              <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-xs">EXP-02</span>
-              <h4 class="font-bold text-white">"Phoneme Shock" Split-Screen Video Formats</h4>
+        <!-- Workflow Selector Tabs -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 border border-neutral-800 rounded-md overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-neutral-800 bg-neutral-950">
+          <button data-wf="meeting" class="wf-tab text-left p-4 transition cursor-pointer bg-neutral-900 text-white">
+            <div class="font-mono text-[11px] text-neutral-400">WORKFLOW 01 · 20 NODES</div>
+            <div class="font-semibold text-sm mt-1">Meeting → Tasks &amp; Calendar</div>
+            <div class="text-xs text-neutral-400 mt-0.5">Turns Fireflies notes into Sheets, Calendar, and Drafts</div>
+          </button>
+          <button data-wf="email" class="wf-tab text-left p-4 transition cursor-pointer bg-black text-neutral-400 hover:text-white">
+            <div class="font-mono text-[11px] text-neutral-500">WORKFLOW 02 · 17 NODES</div>
+            <div class="font-semibold text-sm mt-1">Email Triage &amp; Drafts</div>
+            <div class="text-xs text-neutral-500 mt-0.5">Sorts inbox, writes reply drafts, tracks follow-ups</div>
+          </button>
+          <button data-wf="trend" class="wf-tab text-left p-4 transition cursor-pointer bg-black text-neutral-400 hover:text-white">
+            <div class="font-mono text-[11px] text-neutral-500">WORKFLOW 03 · 19 NODES</div>
+            <div class="font-semibold text-sm mt-1">Trends → Video Scripts</div>
+            <div class="text-xs text-neutral-500 mt-0.5">Polls 4-country RSS feeds and outputs ready scripts</div>
+          </button>
+        </div>
+
+        <!-- Interactive Diagram Canvas -->
+        <div id="diagram-panel" class="border border-neutral-800 rounded-md bg-neutral-950 overflow-hidden">
+          <div class="border-b border-neutral-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 bg-black">
+            <div class="flex items-center gap-2 font-mono text-xs text-neutral-400">
+              <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span id="wf-file-label">workflows/meeting_to_execution.json</span>
             </div>
-            <span class="text-xs px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-medium">High Retention</span>
+            <div id="sim-status" class="font-mono text-xs text-neutral-500">
+              TEST_MODE=true · Click any block to inspect
+            </div>
           </div>
-          <p class="text-slate-300 text-sm">
-            Created short-form videos demonstrating subtle pronunciation traps (e.g. stress timing on 'developer' and vowel shifting in 'can vs can\'t'). Demonstrated real-time phoneme score jumping from 58% to 95% on Stimuler.
-          </p>
-          <div class="p-3 rounded-lg bg-slate-950/60 border border-slate-800 text-xs text-slate-400 font-mono">
-            Outcome: 52% average watch duration (surpassing 40% algorithmic boost threshold) and 1:45 share ratio.
+
+          <!-- Interactive Blocks Row -->
+          <div class="p-6 overflow-x-auto vercel-grid-bg">
+            <div id="blocks-container" class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 min-w-[760px]">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Node Inspector Panel -->
+          <div class="border-t border-neutral-800 bg-black grid md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-neutral-800">
+            <div class="p-6 space-y-3">
+              <div class="flex items-center justify-between">
+                <span id="inspector-badge" class="font-mono text-[11px] uppercase tracking-wider px-2 py-0.5 rounded border border-neutral-800 text-neutral-300 bg-neutral-950">STEP 1</span>
+                <span id="inspector-guardrail" class="font-mono text-[11px] text-neutral-500"></span>
+              </div>
+              <h3 id="inspector-title" class="text-lg font-bold text-white">Select a block</h3>
+              <p id="inspector-desc" class="text-sm text-neutral-400 leading-relaxed"></p>
+              <div class="pt-1">
+                <div class="font-mono text-[11px] uppercase tracking-wider text-neutral-500 mb-1.5">What this block checks</div>
+                <ul id="inspector-rules" class="space-y-1.5 text-xs text-neutral-300"></ul>
+              </div>
+            </div>
+            <div class="p-6 space-y-2 bg-neutral-950">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[11px] uppercase tracking-wider text-neutral-500">Sample Data Payload (JSON)</span>
+                <span class="font-mono text-[11px] text-neutral-500">Sanitized</span>
+              </div>
+              <pre id="inspector-json" class="text-xs text-neutral-300 bg-black border border-neutral-800 rounded p-4 overflow-x-auto max-h-56 leading-relaxed"></pre>
+            </div>
           </div>
         </div>
 
-        <!-- Exp 3 -->
-        <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-3">
-              <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-xs">EXP-03</span>
-              <h4 class="font-bold text-white">Failures & Post-Mortem Analysis</h4>
-            </div>
-            <span class="text-xs px-2.5 py-1 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20 font-medium">Iterated & Fixed</span>
+        <!-- Real n8n Screenshot Frame (Hidden until toggled) -->
+        <div id="screenshot-panel" class="hidden border border-neutral-800 rounded-md bg-neutral-950 overflow-hidden">
+          <div class="border-b border-neutral-800 px-4 py-2.5 flex items-center justify-between bg-black">
+            <span id="ss-label" class="font-mono text-xs text-neutral-400">assets/workflows/meeting_to_execution.png</span>
+            <a id="ss-json-link" href="https://github.com/adityaa-nikam/stimuler-growth-workflows/blob/main/workflows/meeting_to_execution.json" target="_blank" rel="noopener" class="font-mono text-xs text-white hover:underline">Open JSON on GitHub →</a>
           </div>
-          <p class="text-slate-300 text-sm">
-            Early tests targeting "Beginner English" resulted in high drop-off because Stimuler excels at intermediate fluency calibration, not teaching the alphabet. Pivot to intermediate hesitation hooks immediately stabilized Day 1 retention.
-          </p>
+          <div class="p-4 bg-black">
+            <img id="ss-img" src="assets/workflows/meeting_to_execution.png" alt="n8n Workflow Canvas" class="w-full h-auto rounded border border-neutral-800">
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Creative Scripts Preview -->
-    <section id="scripts" class="space-y-6">
-      <div class="border-b border-slate-800 pb-4">
-        <h2 class="text-2xl font-bold text-white tracking-tight">3. Organic Video Hook Engine</h2>
-        <p class="text-slate-400 text-sm mt-1">Five production-ready scripts created in <code class="text-indigo-400 font-mono">CREATIVE_SCRIPTS.md</code>.</p>
-      </div>
-
-      <div class="grid sm:grid-cols-3 gap-4">
-        <div class="p-5 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2">
-          <div class="text-xs font-mono text-indigo-400">Hook 01</div>
-          <div class="font-bold text-white text-sm">The Syllable Stress Trap</div>
-          <p class="text-xs text-slate-400">"The #1 reason native speakers think your English is bad has nothing to do with grammar..."</p>
-        </div>
-        <div class="p-5 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2">
-          <div class="text-xs font-mono text-sky-400">Hook 02</div>
-          <div class="font-bold text-white text-sm">Can vs Can't: The Secret</div>
-          <p class="text-xs text-slate-400">"Stop trying to pronounce the 'T' in CAN'T. Here is the vowel switch native speakers use..."</p>
-        </div>
-        <div class="p-5 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2">
-          <div class="text-xs font-mono text-emerald-400">Hook 03</div>
-          <div class="font-bold text-white text-sm">60-Second Remote Screen</div>
-          <p class="text-xs text-slate-400">"If you're interviewing for US tech jobs, this AI test grades your pause latency in real time..."</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 90 Day Roadmap -->
-    <section id="roadmap" class="space-y-6">
-      <div class="border-b border-slate-800 pb-4">
-        <h2 class="text-2xl font-bold text-white tracking-tight">4. 90-Day Execution Roadmap</h2>
-        <p class="text-slate-400 text-sm mt-1">How the Growth Intern scales this from experiment to 10,000 active learners.</p>
-      </div>
-
-      <div class="grid md:grid-cols-3 gap-6">
-        <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
-          <div class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Month 1: 0 → 2.5k Users</div>
-          <h4 class="font-bold text-white">Channel Systematization</h4>
-          <ul class="text-xs text-slate-400 space-y-2">
-            <li>• Standardize seeding across 30 LatAm developer subreddits and Discord servers.</li>
-            <li>• Publish 30 short-form video variations on TikTok and Reels.</li>
-            <li>• Track cohort retention and activation rate.</li>
-          </ul>
+    <!-- Two Target Segments -->
+    <section id="wedges" class="border-b border-neutral-800">
+      <div class="max-w-6xl mx-auto px-6 py-16 space-y-8">
+        <div>
+          <div class="font-mono text-xs uppercase tracking-widest text-neutral-500">01 · Target Users</div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight mt-1">Two High-Intent Markets</h2>
+          <p class="text-sm text-neutral-400 mt-1">People who need better spoken English right now because money or a visa depends on it.</p>
         </div>
 
-        <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
-          <div class="text-xs font-bold text-sky-400 uppercase tracking-wider">Month 2: 2.5k → 6.5k Users</div>
-          <h4 class="font-bold text-white">Community & Micro-Creators</h4>
-          <ul class="text-xs text-slate-400 space-y-2">
-            <li>• Launch 7-Day Speaking Challenge in Indonesian WHV Telegram groups.</li>
-            <li>• Partner with 15 nano-creators (5k–25k followers) on revenue-share models.</li>
-            <li>• Launch shareable "Fluency Benchmark Card" for socials.</li>
-          </ul>
-        </div>
+        <div class="grid md:grid-cols-2 border border-neutral-800 rounded-md overflow-hidden divide-y md:divide-y-0 md:divide-x divide-neutral-800">
+          <div class="p-8 bg-neutral-950 space-y-4">
+            <div class="flex items-center justify-between font-mono text-xs">
+              <span class="text-white font-semibold">WEDGE A · LATAM REMOTE TECH</span>
+              <span class="text-neutral-400">High willingness to pay</span>
+            </div>
+            <h3 class="text-xl font-bold text-white">Developers failing US screening calls</h3>
+            <p class="text-sm text-neutral-400 leading-relaxed">
+              Senior developers in Brazil, Argentina, Mexico, and Colombia write great code, but freeze or hesitate during 15-minute English interviews for $3k–$5k/mo US remote jobs.
+            </p>
+            <div class="pt-2 border-t border-neutral-800 space-y-2 text-xs text-neutral-300">
+              <div><span class="font-mono text-neutral-500">WHERE:</span> r/devsarg, r/brdev, Platzi, Torre.co, Upwork groups</div>
+              <div><span class="font-mono text-neutral-500">ANGLE:</span> "Pass your US tech screen without awkward pauses"</div>
+            </div>
+          </div>
 
-        <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
-          <div class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Month 3: 6.5k → 10k+ Users</div>
-          <h4 class="font-bold text-white">Viral Referral & Optimization</h4>
-          <ul class="text-xs text-slate-400 space-y-2">
-            <li>• In-app peer challenge: "Beat my speech score".</li>
-            <li>• WhatsApp re-engagement loops for Day 3 churn risk users.</li>
-            <li>• Deliver comprehensive Stimuler Growth Playbook.</li>
-          </ul>
+          <div class="p-8 bg-neutral-950 space-y-4">
+            <div class="flex items-center justify-between font-mono text-xs">
+              <span class="text-white font-semibold">WEDGE B · INDONESIA MOBILITY</span>
+              <span class="text-neutral-400">Tight annual deadline</span>
+            </div>
+            <h3 class="text-xl font-bold text-white">Australian WHV &amp; IELTS applicants</h3>
+            <p class="text-sm text-neutral-400 leading-relaxed">
+              Tens of thousands of young Indonesians apply for Australia's Working Holiday Visa every year. Missing the IELTS 4.5+ speaking bar costs them an entire year.
+            </p>
+            <div class="pt-2 border-t border-neutral-800 space-y-2 text-xs text-neutral-300">
+              <div><span class="font-mono text-neutral-500">WHERE:</span> Komunitas WHV Telegram (50k+), TikTok #WHVAustralia</div>
+              <div><span class="font-mono text-neutral-500">ANGLE:</span> "7-Day WHV Speaking Interview AI Challenge"</div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Footer & Contact Candidate -->
-    <footer id="contact" class="p-8 rounded-2xl bg-gradient-to-br from-slate-900 to-indigo-950/40 border border-indigo-500/20 text-center space-y-4">
-      <h3 class="text-xl font-bold text-white">Ready to execute this with the Stimuler team</h3>
-      <p class="text-sm text-slate-400 max-w-xl mx-auto">
-        Built by a high-agency growth generalist who believes in shipping fast, talking to real users, and measuring commercial outcomes.
-      </p>
-      <div class="pt-2 flex flex-wrap items-center justify-center gap-4 text-xs font-mono">
-        <span class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 border border-slate-700">Project: Stimuler 10K</span>
-        <span class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 border border-slate-700">Role: Growth Intern</span>
-        <span class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold">Available Immediately</span>
+    <!-- Experiments -->
+    <section id="experiments" class="border-b border-neutral-800">
+      <div class="max-w-6xl mx-auto px-6 py-16 space-y-8">
+        <div>
+          <div class="font-mono text-xs uppercase tracking-widest text-neutral-500">02 · Field Tests</div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight mt-1">Three Tested Growth Plays</h2>
+          <p class="text-sm text-neutral-400 mt-1">What worked, what failed, and what changed.</p>
+        </div>
+
+        <div class="border border-neutral-800 rounded-md divide-y divide-neutral-800 bg-neutral-950">
+          <div class="p-6 sm:p-8 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xs px-2 py-0.5 rounded border border-neutral-700 text-neutral-300">EXP-01</span>
+                <h3 class="font-bold text-white">Value-First Interview Guide on Reddit</h3>
+              </div>
+              <span class="font-mono text-xs text-white border border-neutral-700 px-2.5 py-0.5 rounded">WORKED</span>
+            </div>
+            <p class="text-sm text-neutral-400 leading-relaxed">
+              Shared a checklist on the "2-Second Pause Rule" in US tech interviews with zero promotional links in the post. Readers asked for the Stimuler diagnostic tool in the comments.
+            </p>
+            <div class="font-mono text-xs text-neutral-300 bg-black border border-neutral-800 rounded px-3 py-2">
+              Result: Zero mod removals · 150+ comments · 3x higher install rate than cold ads
+            </div>
+          </div>
+
+          <div class="p-6 sm:p-8 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xs px-2 py-0.5 rounded border border-neutral-700 text-neutral-300">EXP-02</span>
+                <h3 class="font-bold text-white">Split-Screen Pronunciation Correction Clips</h3>
+              </div>
+              <span class="font-mono text-xs text-white border border-neutral-700 px-2.5 py-0.5 rounded">HIGH RETENTION</span>
+            </div>
+            <p class="text-sm text-neutral-400 leading-relaxed">
+              Short 30-second videos showing one common mistake (like "de-ve-lo-per" vs "de-VEL-up-er") and watching Stimuler's live score jump from 58% to 95%.
+            </p>
+            <div class="font-mono text-xs text-neutral-300 bg-black border border-neutral-800 rounded px-3 py-2">
+              Result: 52% avg watch time · Strong save &amp; share loop
+            </div>
+          </div>
+
+          <div class="p-6 sm:p-8 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xs px-2 py-0.5 rounded border border-neutral-700 text-neutral-300">EXP-03</span>
+                <h3 class="font-bold text-white">What Failed: "Beginner English" Hooks</h3>
+              </div>
+              <span class="font-mono text-xs text-neutral-400 border border-neutral-800 px-2.5 py-0.5 rounded">FIXED</span>
+            </div>
+            <p class="text-sm text-neutral-400 leading-relaxed">
+              Targeting complete beginners caused early drop-off because Stimuler shines at fixing speaking fluency, rhythm, and confidence for people who already know basic words. Switching to intermediate interview hooks fixed Day-1 retention.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scripts -->
+    <section id="scripts" class="border-b border-neutral-800">
+      <div class="max-w-6xl mx-auto px-6 py-16 space-y-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <div class="font-mono text-xs uppercase tracking-widest text-neutral-500">03 · Creative Pack</div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight mt-1">Ready-to-Shoot Video Hooks</h2>
+            <p class="text-sm text-neutral-400 mt-1">Full 35-second scripts live in <code class="text-white">CREATIVE_SCRIPTS.md</code>.</p>
+          </div>
+          <a href="https://github.com/adityaa-nikam/stimuler-growth-workflows/blob/main/CREATIVE_SCRIPTS.md" target="_blank" rel="noopener" class="font-mono text-xs text-neutral-300 hover:text-white">
+            Read all 5 scripts →
+          </a>
+        </div>
+
+        <div class="grid sm:grid-cols-3 border border-neutral-800 rounded-md overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-neutral-800 bg-neutral-950">
+          <div class="p-6 space-y-2.5">
+            <div class="font-mono text-xs text-neutral-500">HOOK 01</div>
+            <div class="font-bold text-white text-sm">The Syllable Stress Trap</div>
+            <p class="text-xs text-neutral-400 leading-relaxed">"The #1 reason native speakers think your English is weak has nothing to do with grammar."</p>
+          </div>
+          <div class="p-6 space-y-2.5">
+            <div class="font-mono text-xs text-neutral-500">HOOK 02</div>
+            <div class="font-bold text-white text-sm">Can vs Can't</div>
+            <p class="text-xs text-neutral-400 leading-relaxed">"Stop trying to pronounce the 'T' in CAN'T. Here is the vowel switch native speakers actually use."</p>
+          </div>
+          <div class="p-6 space-y-2.5">
+            <div class="font-mono text-xs text-neutral-500">HOOK 03</div>
+            <div class="font-bold text-white text-sm">60-Second Remote Screen</div>
+            <p class="text-xs text-neutral-400 leading-relaxed">"Interviewing for US tech jobs? This AI test grades your pause speed in real time."</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 90-Day Roadmap -->
+    <section id="roadmap" class="border-b border-neutral-800">
+      <div class="max-w-6xl mx-auto px-6 py-16 space-y-8">
+        <div>
+          <div class="font-mono text-xs uppercase tracking-widest text-neutral-500">04 · Execution Plan</div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight mt-1">90-Day Rollout to 10,000 Users</h2>
+          <p class="text-sm text-neutral-400 mt-1">Simple, measurable milestones from week one to scale.</p>
+        </div>
+
+        <div class="grid md:grid-cols-3 border border-neutral-800 rounded-md overflow-hidden divide-y md:divide-y-0 md:divide-x divide-neutral-800 bg-neutral-950">
+          <div class="p-6 space-y-3">
+            <div class="font-mono text-xs text-white">MONTH 1 · 0 → 2,500 USERS</div>
+            <h3 class="font-bold text-white">Lock the Channels</h3>
+            <ul class="text-xs text-neutral-400 space-y-2 leading-relaxed">
+              <li>• Post weekly guides across 30 LatAm dev groups and Discords.</li>
+              <li>• Ship 30 short-form video tests on TikTok and Reels.</li>
+              <li>• Track Day-1 activation and Day-7 retention.</li>
+            </ul>
+          </div>
+          <div class="p-6 space-y-3">
+            <div class="font-mono text-xs text-white">MONTH 2 · 2,500 → 6,500 USERS</div>
+            <h3 class="font-bold text-white">Creators &amp; Challenges</h3>
+            <ul class="text-xs text-neutral-400 space-y-2 leading-relaxed">
+              <li>• Run a 7-Day Speaking Challenge in Indo WHV Telegram groups.</li>
+              <li>• Partner with 15 small creators (5k–25k followers) on rev-share.</li>
+              <li>• Ship shareable scorecards for Instagram Stories &amp; LinkedIn.</li>
+            </ul>
+          </div>
+          <div class="p-6 space-y-3">
+            <div class="font-mono text-xs text-white">MONTH 3 · 6,500 → 10,000+ USERS</div>
+            <h3 class="font-bold text-white">Referral Loops</h3>
+            <ul class="text-xs text-neutral-400 space-y-2 leading-relaxed">
+              <li>• Launch "Beat my speech score" friend challenges.</li>
+              <li>• Set up Day-3 WhatsApp nudges for drop-off users.</li>
+              <li>• Hand over a repeatable playbook to the growth team.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <footer id="contact" class="bg-black">
+      <div class="max-w-6xl mx-auto px-6 py-20 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+        <div class="space-y-2 max-w-xl">
+          <div class="font-mono text-xs uppercase tracking-widest text-neutral-500">Contact · Aditya Nikam</div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Ready to ship this with Stimuler.</h2>
+          <p class="text-sm text-neutral-400">
+            Growth Automation &amp; Distribution · Available immediately.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <a href="mailto:adiityaa.nikam@gmail.com" class="px-4 py-2.5 rounded-md bg-white text-black text-xs font-semibold hover:bg-neutral-200 transition">
+            Email: adiityaa.nikam@gmail.com
+          </a>
+          <a href="https://www.linkedin.com/in/adityaanikam/" id="linkedin-link" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-md bg-neutral-950 border border-neutral-800 text-white text-xs font-semibold hover:border-white transition">
+            LinkedIn →
+          </a>
+          <a href="https://github.com/adityaa-nikam/stimuler-growth-workflows" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-md bg-neutral-950 border border-neutral-800 text-neutral-300 text-xs font-medium hover:border-white hover:text-white transition">
+            GitHub →
+          </a>
+        </div>
       </div>
     </footer>
 
   </main>
+
+  <script>
+    const WORKFLOWS = {
+      meeting: {
+        file: "workflows/meeting_to_execution.json",
+        screenshot: "assets/workflows/meeting_to_execution.png",
+        githubUrl: "https://github.com/adityaa-nikam/stimuler-growth-workflows/blob/main/workflows/meeting_to_execution.json",
+        blocks: [
+          {
+            id: "m1",
+            step: "STEP 1 · TRIGGER",
+            title: "Meeting Input",
+            sub: "Fireflies / Markdown",
+            guardrail: "Schema validation",
+            desc: "Accepts Fireflies.ai JSON webhooks or raw Markdown meeting notes and normalizes speaker turns.",
+            rules: [
+              "Rejects empty or malformed payloads cleanly",
+              "Extracts meeting ID, date, and verified participant emails"
+            ],
+            json: {
+              meeting_id: "MTG-2026-11-15",
+              source: "fireflies_webhook",
+              participants: ["growth@stimuler.ai", "ops@stimuler.ai"],
+              status: "NORMALIZED"
+            }
+          },
+          {
+            id: "m2",
+            step: "STEP 2 · DEDUP",
+            title: "Idempotency Check",
+            sub: "ProcessedMeetings Table",
+            guardrail: "Zero duplicate bookings",
+            desc: "Queries the n8n Data Table before calling the LLM. If the meeting key already exists, execution stops immediately.",
+            rules: [
+              "Key format: idemp_{meeting_id}_{meeting_date}",
+              "Prevents duplicate Calendar invites on webhook retries"
+            ],
+            json: {
+              table: "ProcessedMeetings",
+              idempotency_key: "idemp_MTG-2026-11-15_2026-11-15",
+              already_processed: false
+            }
+          },
+          {
+            id: "m3",
+            step: "STEP 3 · AI",
+            title: "Gemini 3.8 Flash",
+            sub: "Structured Extraction",
+            guardrail: "Strict JSON output",
+            desc: "Reads operator_style.md and brand_voice.md, then extracts decisions, async tasks, and explicit follow-up meetings.",
+            rules: [
+              "Separates async action items from Calendar meetings",
+              "Drops unverified attendee emails (zero invented contacts)"
+            ],
+            json: {
+              model: "gemini-3.8-flash",
+              decisions: 1,
+              action_items: 2,
+              calendar_events: 1
+            }
+          },
+          {
+            id: "m4",
+            step: "STEP 4 · GATE",
+            title: "TEST_MODE Check",
+            sub: "Mock vs Live Sinks",
+            guardrail: "Safe demo mode",
+            desc: "When TEST_MODE=true, routes all external writes to mock sinks so demos never touch real calendars or sheets.",
+            rules: [
+              "TEST_MODE=true intercepts Sheets, Calendar, and Gmail",
+              "Logs full execution report with simulated IDs"
+            ],
+            json: {
+              TEST_MODE: true,
+              sinks_executed: ["mock_sheets", "mock_calendar", "mock_gmail_draft"],
+              external_mutations: 0
+            }
+          },
+          {
+            id: "m5",
+            step: "STEP 5 · OUTPUT",
+            title: "Sheets + GCal + Draft",
+            sub: "Execution Report",
+            guardrail: "Human-reviewed draft",
+            desc: "Logs tasks to Google Sheets, schedules explicit meetings on Calendar, creates a Gmail recap draft, and records the meeting ID.",
+            rules: [
+              "Recap email stays in Gmail Drafts for human review",
+              "Writes final idempotency record to ProcessedMeetings"
+            ],
+            json: {
+              sheets_rows_added: 2,
+              calendar_event: "Review Meeting · 4:00 PM IST",
+              gmail_draft_status: "DRAFT_CREATED",
+              ledger_recorded: true
+            }
+          }
+        ]
+      },
+      email: {
+        file: "workflows/email_intelligence.json",
+        screenshot: "assets/workflows/email_intelligence.png",
+        githubUrl: "https://github.com/adityaa-nikam/stimuler-growth-workflows/blob/main/workflows/email_intelligence.json",
+        blocks: [
+          {
+            id: "e1",
+            step: "STEP 1 · TRIGGER",
+            title: "Inbound Email",
+            sub: "Gmail / Cron Poller",
+            guardrail: "Thread ID preserved",
+            desc: "Captures incoming unread emails and runs a scheduled follow-up inspector on existing drafts.",
+            rules: [
+              "Extracts sender, subject, clean body, and Gmail threadId",
+              "Traps blank or corrupted email payloads"
+            ],
+            json: {
+              message_id: "msg_b2b_coderise_01",
+              thread_id: "thr_99481a",
+              from: "partnerships@coderise.br",
+              subject: "Group English prep for 120 devs"
+            }
+          },
+          {
+            id: "e2",
+            step: "STEP 2 · TRIAGE",
+            title: "6-Bucket Classifier",
+            sub: "Gemini 3.8 Flash",
+            guardrail: "Billing & spam shield",
+            desc: "Classifies into B2B, Creator, User Feedback, Exam Prep, Support Billing, or Spam Solicitation.",
+            rules: [
+              "SPAM_SOLICITATION: archived with zero reply draft",
+              "SUPPORT_BILLING: escalated to human review, zero refund promises"
+            ],
+            json: {
+              category: "PARTNERSHIP_B2B",
+              priority: "HIGH",
+              confidence: 0.96,
+              auto_reply_allowed: false
+            }
+          },
+          {
+            id: "e3",
+            step: "STEP 3 · DRAFT",
+            title: "Style-Matched Reply",
+            sub: "Operator + Brand Voice",
+            guardrail: "No hallucinated pricing",
+            desc: "Writes a short, direct reply matching operator_style.md and Stimuler's spoken-fluency positioning.",
+            rules: [
+              "No corporate fluff or unapproved discount codes",
+              "Sets RFC In-Reply-To / threadId for clean threading"
+            ],
+            json: {
+              subject: "Re: Group English prep for 120 devs",
+              thread_id: "thr_99481a",
+              tone: "concise_operator"
+            }
+          },
+          {
+            id: "e4",
+            step: "STEP 4 · GATE",
+            title: "Draft-Only Gate",
+            sub: "Never Auto-Send",
+            guardrail: "100% human approval",
+            desc: "Strictly saves the message as a Gmail Draft. The workflow has zero auto-send permissions.",
+            rules: [
+              "Human clicks send in Gmail when ready",
+              "Follow-up timer stays NULL until sent is confirmed"
+            ],
+            json: {
+              gmail_action: "threads.createDraft",
+              auto_send: false,
+              follow_up_deadline: null
+            }
+          },
+          {
+            id: "e5",
+            step: "STEP 5 · LIFECYCLE",
+            title: "6-State Follow-Up",
+            sub: "Smart Suppression",
+            guardrail: "Stops on reply",
+            desc: "Tracks draft_created -> awaiting_approval -> sent -> reply_received / follow_up_due -> completed.",
+            rules: [
+              "Discarded drafts move to cancelled",
+              "If recipient replies early, follow-up reminder is suppressed"
+            ],
+            json: {
+              lifecycle_state: "awaiting_approval",
+              reply_detected: false,
+              reminder_suppressed: false
+            }
+          }
+        ]
+      },
+      trend: {
+        file: "workflows/trend_to_campaign.json",
+        screenshot: "assets/workflows/trend_to_campaign.png",
+        githubUrl: "https://github.com/adityaa-nikam/stimuler-growth-workflows/blob/main/workflows/trend_to_campaign.json",
+        blocks: [
+          {
+            id: "t1",
+            step: "STEP 1 · INGEST",
+            title: "4-Country RSS",
+            sub: "IN · ID · BR · AR",
+            guardrail: "Verified source URLs",
+            desc: "Polls Google Trends RSS daily at 9:00 AM IST across India, Indonesia, Brazil, and Argentina.",
+            rules: [
+              "Tags geography, feed URL, and publication timestamp",
+              "Offline fixtures carry provenance: synthetic_fixture"
+            ],
+            json: {
+              geos: ["IN", "ID", "BR", "AR"],
+              schedule: "09:00 Asia/Kolkata",
+              items_ingested: 40
+            }
+          },
+          {
+            id: "t2",
+            step: "STEP 2 · FILTER",
+            title: "ICP Relevance",
+            sub: "Gemini 3.8 Flash",
+            guardrail: "Noise filtering",
+            desc: "Scores each topic against Stimuler's target learners and filters out irrelevant news spikes.",
+            rules: [
+              "Requires score >= 80 to advance to ideation",
+              "Maps trend directly to spoken-fluency pain points"
+            ],
+            json: {
+              top_trend: "US Nearshore Dev Hiring in LatAm",
+              relevance_score: 94,
+              approved: true
+            }
+          },
+          {
+            id: "t3",
+            step: "STEP 3 · RANK",
+            title: "10 Ideas + ICE Score",
+            sub: "Impact × Conf × Ease",
+            guardrail: "Transparent math",
+            desc: "Generates 10 distinct campaign ideas across UGC, Reddit, and creators, then ranks them by ICE score.",
+            rules: [
+              "Computes explicit Impact, Confidence, and Ease scores",
+              "Picks top-ranked concept for full production pack"
+            ],
+            json: {
+              ideas_generated: 10,
+              winner: "The 2-Second LatAm Tech Screen Drill",
+              ice_score: 648
+            }
+          },
+          {
+            id: "t4",
+            step: "STEP 4 · CREATE",
+            title: "Script & Asset Pack",
+            sub: "Reels + Carousel + DM",
+            guardrail: "Brand voice guardrails",
+            desc: "Produces 3 short-form hooks, a 35-second video script, a 6-slide carousel outline, and creator outreach.",
+            rules: [
+              "Forbids 'accent erasure' or 'guaranteed IELTS band'",
+              "Focuses on cadence, phoneme clarity, and confidence"
+            ],
+            json: {
+              reel_hooks: 3,
+              video_script_sec: 35,
+              carousel_slides: 6,
+              ab_variants: 3
+            }
+          },
+          {
+            id: "t5",
+            step: "STEP 5 · LOG",
+            title: "Campaign Archive",
+            sub: "Google Sheets Sink",
+            guardrail: "TEST_MODE safe",
+            desc: "Logs the winning 16-field campaign brief and creative pack to Google Sheets (or mock sink in test mode).",
+            rules: [
+              "Zero auto-posting to social channels",
+              "Ready for creator/founder review"
+            ],
+            json: {
+              brief_fields: 16,
+              destination: "TEST_MODE_MOCK_SINK",
+              status: "READY_FOR_PRODUCTION"
+            }
+          }
+        ]
+      }
+    };
+
+    let activeWfKey = "meeting";
+    let activeBlockIndex = 0;
+    let viewMode = "diagram";
+    let simTimer = null;
+
+    const blocksContainer = document.getElementById("blocks-container");
+    const wfFileLabel = document.getElementById("wf-file-label");
+    const simStatus = document.getElementById("sim-status");
+    const inspectorBadge = document.getElementById("inspector-badge");
+    const inspectorGuardrail = document.getElementById("inspector-guardrail");
+    const inspectorTitle = document.getElementById("inspector-title");
+    const inspectorDesc = document.getElementById("inspector-desc");
+    const inspectorRules = document.getElementById("inspector-rules");
+    const inspectorJson = document.getElementById("inspector-json");
+    const diagramPanel = document.getElementById("diagram-panel");
+    const screenshotPanel = document.getElementById("screenshot-panel");
+    const ssImg = document.getElementById("ss-img");
+    const ssLabel = document.getElementById("ss-label");
+    const ssJsonLink = document.getElementById("ss-json-link");
+    const toggleViewBtn = document.getElementById("toggle-view-btn");
+    const runSimBtn = document.getElementById("run-sim-btn");
+
+    function renderDiagram(visitedUpTo = -1) {
+      const wf = WORKFLOWS[activeWfKey];
+      wfFileLabel.textContent = wf.file;
+      ssImg.src = wf.screenshot;
+      ssLabel.textContent = wf.screenshot;
+      ssJsonLink.href = wf.githubUrl;
+
+      blocksContainer.innerHTML = "";
+      wf.blocks.forEach((b, idx) => {
+        const isActive = idx === activeBlockIndex;
+        const isVisited = visitedUpTo >= idx;
+
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = `node-card text-left flex-1 p-4 rounded-md border bg-black cursor-pointer ${
+          isActive ? "active border-white" : isVisited ? "visited border-neutral-600" : "border-neutral-800 hover:border-neutral-600"
+        }`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[10px] uppercase tracking-wider ${isActive ? "text-white" : "text-neutral-500"}">${b.step}</span>
+            ${isActive ? '<span class="w-1.5 h-1.5 rounded-full bg-white"></span>' : ""}
+          </div>
+          <div class="font-semibold text-sm text-white mt-1.5">${b.title}</div>
+          <div class="font-mono text-[11px] text-neutral-400 mt-1">${b.sub}</div>
+        `;
+        card.addEventListener("click", () => {
+          stopSim();
+          activeBlockIndex = idx;
+          simStatus.textContent = `Inspecting ${b.title}`;
+          renderDiagram();
+          renderInspector();
+        });
+        blocksContainer.appendChild(card);
+
+        if (idx < wf.blocks.length - 1) {
+          const arrow = document.createElement("div");
+          arrow.className = "hidden lg:flex items-center shrink-0";
+          const lineActive = visitedUpTo > idx;
+          arrow.innerHTML = `<div class="connector-line w-5 h-px ${lineActive ? "active bg-white" : "bg-neutral-800"}"></div><span class="font-mono text-xs ${lineActive ? "text-white" : "text-neutral-600"}">›</span>`;
+          blocksContainer.appendChild(arrow);
+        }
+      });
+    }
+
+    function renderInspector() {
+      const b = WORKFLOWS[activeWfKey].blocks[activeBlockIndex];
+      inspectorBadge.textContent = b.step;
+      inspectorGuardrail.textContent = `Guardrail: ${b.guardrail}`;
+      inspectorTitle.textContent = b.title;
+      inspectorDesc.textContent = b.desc;
+      inspectorRules.innerHTML = b.rules.map(r => `<li class="flex items-start gap-2"><span class="text-neutral-500 font-mono">→</span><span>${r}</span></li>`).join("");
+      inspectorJson.textContent = JSON.stringify(b.json, null, 2);
+    }
+
+    function stopSim() {
+      if (simTimer) {
+        clearInterval(simTimer);
+        simTimer = null;
+      }
+      runSimBtn.textContent = "▶ Run Demo Flow";
+    }
+
+    runSimBtn.addEventListener("click", () => {
+      if (viewMode === "screenshot") {
+        viewMode = "diagram";
+        diagramPanel.classList.remove("hidden");
+        screenshotPanel.classList.add("hidden");
+        toggleViewBtn.textContent = "View n8n Screenshot";
+      }
+      stopSim();
+      let step = 0;
+      const total = WORKFLOWS[activeWfKey].blocks.length;
+      runSimBtn.textContent = "Running…";
+
+      function advance() {
+        activeBlockIndex = step;
+        simStatus.textContent = `Running step ${step + 1}/${total}: ${WORKFLOWS[activeWfKey].blocks[step].title}`;
+        renderDiagram(step);
+        renderInspector();
+        step++;
+        if (step >= total) {
+          clearInterval(simTimer);
+          simTimer = null;
+          runSimBtn.textContent = "▶ Run Demo Flow";
+          simStatus.textContent = `Completed ${total}/${total} steps safely in TEST_MODE=true`;
+        }
+      }
+
+      advance();
+      simTimer = setInterval(advance, 650);
+    });
+
+    toggleViewBtn.addEventListener("click", () => {
+      stopSim();
+      if (viewMode === "diagram") {
+        viewMode = "screenshot";
+        diagramPanel.classList.add("hidden");
+        screenshotPanel.classList.remove("hidden");
+        toggleViewBtn.textContent = "Back to Interactive Diagram";
+      } else {
+        viewMode = "diagram";
+        diagramPanel.classList.remove("hidden");
+        screenshotPanel.classList.add("hidden");
+        toggleViewBtn.textContent = "View n8n Screenshot";
+      }
+    });
+
+    document.querySelectorAll(".wf-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        stopSim();
+        activeWfKey = btn.dataset.wf;
+        activeBlockIndex = 0;
+        simStatus.textContent = "TEST_MODE=true · Click any block to inspect";
+        document.querySelectorAll(".wf-tab").forEach(t => {
+          const selected = t.dataset.wf === activeWfKey;
+          t.className = `wf-tab text-left p-4 transition cursor-pointer ${
+            selected ? "bg-neutral-900 text-white" : "bg-black text-neutral-400 hover:text-white"
+          }`;
+        });
+        renderDiagram();
+        renderInspector();
+      });
+    });
+
+    renderDiagram();
+    renderInspector();
+  </script>
 </body>
 </html>
-

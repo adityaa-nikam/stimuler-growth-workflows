@@ -116,5 +116,5 @@ gantt
 - **Candidate Name:** Aditya Nikam
 - **Role Applied For:** Growth Intern
 - **Core Positioning:** High-agency, metrics-driven generalist with deep empathy for non-native English speakers.
-- **Contact:** adiityaa.nikam@gmail.com | [GitHub Repository](https://github.com/adityaa-nikam/stimuler-growth-workflows)
+- **Contact:** adiityaa.nikam@gmail.com | [LinkedIn](https://www.linkedin.com/in/adityaanikam/) | [GitHub Repository](https://github.com/adityaa-nikam/stimuler-growth-workflows)
 

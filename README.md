@@ -262,3 +262,9 @@ stimuler-growth-workflows/
 - **Simulated vs. Live Google Workspace Writes:** All 33 automated checks validate schema integrity, deterministic processing, lifecycle rules, and `TEST_MODE=true` mock sinks. Live Gmail draft threading UI placement and Google Calendar inserts require completing Google Cloud OAuth2 consent in a live n8n instance.
 - **Data Table Prerequisite:** Production execution of `meeting_to_execution.json` requires creating the `ProcessedMeetings` n8n Data Table prior to workflow activation.
 - **Google Trends RSS Semantics:** The RSS endpoints provide daily breakout queries per geography (`IN`, `ID`, `BR`, `AR`) as topical triggers rather than multi-year keyword search volume histories.
+
+---
+
+## Author & Contact
+
+**Aditya Nikam** — [LinkedIn](https://www.linkedin.com/in/adityaanikam/) • [Email](mailto:adiityaa.nikam@gmail.com) • [Live Demo](https://adityaa-nikam.github.io/stimuler-growth-workflows/)
