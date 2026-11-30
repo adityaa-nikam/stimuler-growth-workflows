@@ -1,5 +1,5 @@
 # STIMULER 10K: Finding the Next 10,000 Users
-*A Proof-of-Work Growth Project & Strategic Teardown by [Candidate Name]*
+*A Proof-of-Work Growth Project & Strategic Teardown by Aditya Nikam*
 
 > **Project Goal:** Design, test, and document scalable organic & community distribution engines to acquire 10,000 high-intent, high-retention users for Stimuler without burning ad budget.
 
@@ -113,8 +113,8 @@ gantt
 
 ## 👤 6. About the Candidate
 
-- **Candidate Name:** [Your Name]
+- **Candidate Name:** Aditya Nikam
 - **Role Applied For:** Growth Intern
 - **Core Positioning:** High-agency, metrics-driven generalist with deep empathy for non-native English speakers.
-- **Contact:** [Your Email] | [LinkedIn Profile] | [WhatsApp / Phone] | [GitHub / Portfolio]
+- **Contact:** adiityaa.nikam@gmail.com | [GitHub Repository](https://github.com/adityaa-nikam/stimuler-growth-workflows)
 

@@ -9,7 +9,7 @@ These playbooks govern how incoming emails are classified, triaged, and drafted.
 The system adheres to three non-negotiable operational principles:
 1. **Human-in-the-Loop:** All generated emails are placed into **Gmail Drafts** (linked to the thread when possible). **No email is ever auto-sent.**
 2. **Zero Hallucination of Terms:** The AI must never invent pricing, discount codes, refund promises, partnership commitments, or product features.
-3. **Identity Alignment:** The tone must match [operator_style.md](file:///c:/Users/adiit/Desktop/STIMULER/config/operator_style.md) (scannable, action-oriented, low-friction) while honoring [brand_voice.md](file:///c:/Users/adiit/Desktop/STIMULER/config/brand_voice.md) (empathetic, non-judgmental, scientific speech metrics).
+3. **Identity Alignment:** The tone must match [operator_style.md](operator_style.md) (scannable, action-oriented, low-friction) while honoring [brand_voice.md](brand_voice.md) (empathetic, non-judgmental, scientific speech metrics).
 
 ---
 

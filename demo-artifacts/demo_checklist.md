@@ -6,7 +6,7 @@ Use this quick checklist to guide an interactive, 10-minute technical walkthroug
 ---
 
 ### Phase A: Setup & Foundation (1 Minute)
-- [ ] Open terminal in `C:\Users\adiit\Desktop\STIMULER`.
+- [ ] Open terminal in the repository root (`stimuler-growth-workflows/`).
 - [ ] Confirm `TEST_MODE=true` in `.env` and `config/settings.example`.
 - [ ] Run automated regression suite: `python scripts/verify_foundation.py` (Must output 5/5 PASSED).
 - [ ] Run live credential diagnostics: `python scripts/test_live_credentials.py` (Verify Fireflies, Gemini, and Groq connectivity).

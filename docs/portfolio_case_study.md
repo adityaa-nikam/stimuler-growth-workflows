@@ -1,7 +1,7 @@
 # Stimuler Growth Workflows — A Self-Initiated Automation Prototype
 *Project Case Study & Engineering Overview*  
-*Author: Growth Automation Intern Candidate*  
-*Repository: `C:\Users\adiit\Desktop\STIMULER`*  
+*Author: Aditya Nikam*  
+*Repository: [`adityaa-nikam/stimuler-growth-workflows`](https://github.com/adityaa-nikam/stimuler-growth-workflows)*  
 
 ---
 
@@ -103,7 +103,7 @@ Trend Intelligence Suite (test_trend_workflow) 10 / 10      PASS (100%)
 Total Automated Regression Checks              33 / 33      PASS (100%)
 ========================================================================
 Live External APIs Authenticated:
-- Fireflies.ai GraphQL API:    PASS (HTTP 200 - adityatanajinikam@gmail.com)
+- Fireflies.ai GraphQL API:    PASS (HTTP 200 - authenticated workspace account)
 - Google Gemini API:           PASS (HTTP 200 - gemini-3.1-flash-lite / gemma)
 - Groq Cloud API:              PASS (HTTP 200 - qwen/qwen3.8-27b)
 - Google Trends RSS (4 geos):  PASS (HTTP 200 - IN, ID, BR, AR)

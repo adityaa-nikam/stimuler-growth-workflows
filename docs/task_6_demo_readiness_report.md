@@ -32,7 +32,7 @@ CURRENT MATURITY LEVEL: LEVEL A — Ready for Portfolio Demonstration
 | :--- | :---: | :--- |
 | **Static Workflow Schemas** | `PASS` | Validated via Python JSON schema parser across all 3 workflow files. Valid node types, typeVersions, parameters, and DAG connection matrices. |
 | **Google Trends 4-Country RSS** | `PASS` | **Directly Verified Live.** Live HTTP GET queries to `https://trends.google.com/trending/rss?geo=IN,ID,BR,AR` return HTTP 200 with 10 search queries each. |
-| **Fireflies.ai API Authentication** | `PASS` | **Directly Verified Live.** Live GraphQL query to `https://api.fireflies.ai/graphql` returned HTTP 200, successfully authenticated as `aditya nikam (adityatanajinikam@gmail.com)`. |
+| **Fireflies.ai API Authentication** | `PASS` | **Directly Verified Live.** Live GraphQL query to `https://api.fireflies.ai/graphql` returned HTTP 200, successfully authenticated as Fireflies workspace account. |
 | **Google Gemini API Inference** | `PASS` | **Directly Verified Live.** Live REST request to Google AI Studio `v1beta` returned HTTP 200 (`gemini-3.1-flash-lite`, response: `'GEMINI_OK'`). Key verified active. |
 | **Groq Cloud API Inference** | `PASS` | **Directly Verified Live.** Live REST request to `https://api.groq.com/openai/v1/chat/completions` returned HTTP 200 (`qwen/qwen3.8-27b`, response: `'GROQ_VERIFIED'`). |
 | **Offline Test Simulation** | `SIMULATED` | Executed 9 sample fixtures through deterministic engines (`TEST_MODE=true`). Differentiates tasks from calendar events, handles missing data, and validates ICE math. |
@@ -53,18 +53,18 @@ CURRENT MATURITY LEVEL: LEVEL A — Ready for Portfolio Demonstration
 3. `workflows/trend_to_campaign.json` (19 nodes, 18 connections) — 4-country parallel Google Trends RSS readers (`IN`, `ID`, `BR`, `AR`), relevance scoring, 10-concept campaign ideation, transparent ICE ranking, complete asset pack generation.
 
 ### B. Documentation Suite
-1. [docs/portfolio_case_study.md](file:///c:/Users/adiit/Desktop/STIMULER/docs/portfolio_case_study.md) — Comprehensive technical case study framed as a self-initiated growth automation prototype (problems, decisions, architecture, limitations, zero fabricated business metrics).
-2. [docs/demo_runbook.md](file:///c:/Users/adiit/Desktop/STIMULER/docs/demo_runbook.md) — Step-by-step evaluator runbook explaining how to demonstrate each workflow safely in `TEST_MODE=true`.
-3. [docs/integration_setup.md](file:///c:/Users/adiit/Desktop/STIMULER/docs/integration_setup.md) — Detailed deployment, `$env` configuration, and OAuth2 credentials setup guide.
-4. [docs/testing_report.md](file:///c:/Users/adiit/Desktop/STIMULER/docs/testing_report.md) — Exhaustive regression report covering all test suites.
-5. [docs/task_5_release_readiness_report.md](file:///c:/Users/adiit/Desktop/STIMULER/docs/task_5_release_readiness_report.md) — Previous audit report with corrected Level A verdict.
+1. [docs/portfolio_case_study.md](portfolio_case_study.md) — Comprehensive technical case study framed as a self-initiated growth automation prototype (problems, decisions, architecture, limitations, zero fabricated business metrics).
+2. [docs/demo_runbook.md](demo_runbook.md) — Step-by-step evaluator runbook explaining how to demonstrate each workflow safely in `TEST_MODE=true`.
+3. [docs/integration_setup.md](integration_setup.md) — Detailed deployment, `$env` configuration, and OAuth2 credentials setup guide.
+4. [docs/testing_report.md](testing_report.md) — Exhaustive regression report covering all test suites.
+5. [docs/task_5_release_readiness_report.md](task_5_release_readiness_report.md) — Previous audit report with corrected Level A verdict.
 
 ### C. Demo Artifacts Folder (`demo-artifacts/`)
-1. [demo-artifacts/sanitized_meeting_output.json](file:///c:/Users/adiit/Desktop/STIMULER/demo-artifacts/sanitized_meeting_output.json) — Realistic execution output showing decisions, tasks, calendar event, and recap draft.
-2. [demo-artifacts/sanitized_email_output.json](file:///c:/Users/adiit/Desktop/STIMULER/demo-artifacts/sanitized_email_output.json) — Realistic triage output showing B2B categorization, style-matched draft, inactive follow-up timer, and threading headers.
-3. [demo-artifacts/sanitized_trend_output.json](file:///c:/Users/adiit/Desktop/STIMULER/demo-artifacts/sanitized_trend_output.json) — Realistic campaign pack showing 10 candidate ideas, ICE math, 3 Reel hooks, full 35s video script, carousel outline, and demo creator DM.
-4. [demo-artifacts/architecture_overview.md](file:///c:/Users/adiit/Desktop/STIMULER/demo-artifacts/architecture_overview.md) — Clean, comprehensive Mermaid system architecture diagram.
-5. [demo-artifacts/demo_checklist.md](file:///c:/Users/adiit/Desktop/STIMULER/demo-artifacts/demo_checklist.md) — Rapid 10-minute demo checklist for live presentations.
+1. [demo-artifacts/sanitized_meeting_output.json](../demo-artifacts/sanitized_meeting_output.json) — Realistic execution output showing decisions, tasks, calendar event, and recap draft.
+2. [demo-artifacts/sanitized_email_output.json](../demo-artifacts/sanitized_email_output.json) — Realistic triage output showing B2B categorization, style-matched draft, inactive follow-up timer, and threading headers.
+3. [demo-artifacts/sanitized_trend_output.json](../demo-artifacts/sanitized_trend_output.json) — Realistic campaign pack showing 10 candidate ideas, ICE math, 3 Reel hooks, full 35s video script, carousel outline, and demo creator DM.
+4. [demo-artifacts/architecture_overview.md](../demo-artifacts/architecture_overview.md) — Clean, comprehensive Mermaid system architecture diagram.
+5. [demo-artifacts/demo_checklist.md](../demo-artifacts/demo_checklist.md) — Rapid 10-minute demo checklist for live presentations.
 
 ---
 

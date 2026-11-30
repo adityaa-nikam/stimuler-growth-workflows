@@ -162,7 +162,7 @@ STIMULER: TREND INTELLIGENCE & CAMPAIGN WORKFLOW TEST SUITE
 ## 7. Task 5 Release Readiness Summary & Overall Verdict
 
 ### Verification Classification Table:
-* **PASS:** JSON structural validation, DAG topology, model configuration to official Google GA Stable `gemini-3.8-flash`, live 4-country Google Trends RSS ingestion (`IN`, `ID`, `BR`, `AR`), live Google Gemini Developer API authentication, live Groq Cloud API inference (`qwen/qwen3.8-27b`), live Fireflies.ai GraphQL authentication (`adityatanajinikam@gmail.com`), native n8n Data Table idempotency nodes, and synthetic provenance tagging.
+* **PASS:** JSON structural validation, DAG topology, model configuration to official Google GA Stable `gemini-3.8-flash`, live 4-country Google Trends RSS ingestion (`IN`, `ID`, `BR`, `AR`), live Google Gemini Developer API authentication, live Groq Cloud API inference (`qwen/qwen3.8-27b`), live Fireflies.ai GraphQL authentication (authenticated workspace account), native n8n Data Table idempotency nodes, and synthetic provenance tagging.
 * **SIMULATED:** Offline mock engine execution, simulated Data Table duplicate detection across separate invocations, non-linear email state machine transitions (including draft cancellation and reply-before-deadline suppression), and mock execution sinks for all sample fixtures (`TEST_MODE=true`).
 * **UNVERIFIED:** Live Google Workspace OAuth2 (Gmail, Calendar, Sheets) and live Gmail in-thread placement (requires production Google Cloud OAuth client).
 * **BLOCKED:** Local Windows `npx n8n` dynamic package compilation (blocked by npm peer resolution and missing MSVC C++ build tools).

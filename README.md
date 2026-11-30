@@ -9,10 +9,11 @@
 [![Fallback LLM](https://img.shields.io/badge/Groq-Qwen_3.8_27B-F55036?style=for-the-badge)](#tech-stack--architecture)
 [![Tests](https://img.shields.io/badge/Automated_Checks-33%2F33_Passing-10B981?style=for-the-badge)](#-verification--test-results)
 [![Safety](https://img.shields.io/badge/Safety-TEST__MODE_%26_Draft_Only-6366F1?style=for-the-badge)](#safety-guardrails--design-principles)
+[![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge)](LICENSE)
 
 *Eliminating growth-team operational bottlenecks with guardrailed n8n automation — paired with an end-to-end 90-day playbook to acquire the next 10,000 high-intent learners.*
 
-[Workflows](#-the-3-n8n-workflows) • [Architecture](#-system-architecture) • [Quickstart](#-quickstart--deployment) • [Test Suite](#-verification--test-results) • [Stimuler 10K Playbook](#-stimuler-10k-growth-dossier)
+[Workflows](#-the-3-n8n-workflows) • [Architecture](#-system-architecture) • [Quickstart](#-quickstart--deployment) • [Test Suite](#-verification--test-results) • [Live 10K Dossier](https://adityaa-nikam.github.io/stimuler-growth-workflows/)
 
 </div>
 
@@ -204,7 +205,7 @@ docker run -it --rm --name n8n -p 5678:5678 -v n8n_data:/home/node/.n8n n8nio/n8
 
 Alongside the automation backbone, this repo includes the **Stimuler 10K** organic distribution project:
 
-- **[`index.html`](index.html):** Interactive web dossier summarizing the 10K growth strategy, target wedges, creative hooks, and 90-day roadmap.
+- **[`index.html`](index.html):** Interactive web dossier summarizing the 10K growth strategy, target wedges, creative hooks, and 90-day roadmap ([View Live via GitHub Pages](https://adityaa-nikam.github.io/stimuler-growth-workflows/)).
 - **[`STIMULER_10K_PLAYBOOK.md`](STIMULER_10K_PLAYBOOK.md):** Core growth mechanics deconstruction and high-conviction growth bets (LatAm Remote USD Workers & Indonesian WHV/IELTS).
 - **[`CREATIVE_SCRIPTS.md`](CREATIVE_SCRIPTS.md):** 5 production-ready short-form video scripts (TikTok / Reels / Shorts) with timestamped visuals, spoken scripts, and captions.
 - **[`DISTRIBUTION_TARGETS.md`](DISTRIBUTION_TARGETS.md):** Curated directory of subreddits, Telegram groups, Discord servers, and creator seeding angles.

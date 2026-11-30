@@ -153,8 +153,8 @@ flowchart LR
 > Regardless of the hiring decision, hope the research and video hooks provide immediate value to the growth team. Would love 10 minutes to share 2 other distribution loops I mapped for Indonesia.
 > 
 > Best,  
-> [Your Name]  
-> [Phone / WhatsApp] | [Portfolio/LinkedIn]
+> Aditya Nikam  
+> adiityaa.nikam@gmail.com | [GitHub](https://github.com/adityaa-nikam/stimuler-growth-workflows)
 
 ---
 

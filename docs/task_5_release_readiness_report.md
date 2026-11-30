@@ -34,23 +34,23 @@ This report provides the final, unvarnished engineering audit and release readin
 
 ## 3. Files Modified in Task 5
 
-1. [workflows/meeting_to_execution.json](file:///c:/Users/adiit/Desktop/STIMULER/workflows/meeting_to_execution.json) — Standardized on `gemini-3.8-flash`; incorporated native n8n Data Table nodes (`ProcessedMeetings`) for cross-execution deduplication; 20 nodes, 17 connections.
-2. [workflows/email_intelligence.json](file:///c:/Users/adiit/Desktop/STIMULER/workflows/email_intelligence.json) — Standardized on `gemini-3.8-flash`; connected schedule trigger to 6-state lifecycle inspector node; repaired RFC draft options (`threadId`); 17 nodes, 14 connections.
-3. [workflows/trend_to_campaign.json](file:///c:/Users/adiit/Desktop/STIMULER/workflows/trend_to_campaign.json) — Standardized on `gemini-3.8-flash`; added 4 distinct RSS Feed Read nodes (`IN`, `ID`, `BR`, `AR`) connected to schedule trigger; 19 nodes, 18 connections.
-4. [config/settings.example](file:///c:/Users/adiit/Desktop/STIMULER/config/settings.example) — Configured `GEMINI_MODEL=gemini-3.8-flash`; clarified `$env` usage and secret storage.
-5. [prompts/*.md](file:///c:/Users/adiit/Desktop/STIMULER/prompts/) — All 6 prompt templates updated to reference `Gemini 3.8 Flash (GA Stable)`.
-6. [test-data/sample_trends/trend_01_us_remote_hiring_surge.json](file:///c:/Users/adiit/Desktop/STIMULER/test-data/sample_trends/trend_01_us_remote_hiring_surge.json) — Labeled `provenance: "synthetic_fixture"`, `fixture_id: "SYNTH-TREND-LATAM-001"`, zero fake metrics.
-7. [test-data/sample_trends/trend_02_australia_whv_quota_opening.json](file:///c:/Users/adiit/Desktop/STIMULER/test-data/sample_trends/trend_02_australia_whv_quota_opening.json) — Labeled `provenance: "synthetic_fixture"`, verified live RSS URL, removed fake WoW percentage.
-8. [test-data/sample_trends/trend_03_ai_accent_anxiety_tiktok.json](file:///c:/Users/adiit/Desktop/STIMULER/test-data/sample_trends/trend_03_ai_accent_anxiety_tiktok.json) — Labeled `provenance: "synthetic_fixture"`, `fixture_id: "SYNTH-TREND-GLOBAL-003"`, zero fake metrics.
-9. [scripts/verify_foundation.py](file:///c:/Users/adiit/Desktop/STIMULER/scripts/verify_foundation.py) — Updated foundation checks to assert `gemini-3.8-flash`.
-10. [scripts/test_meeting_workflow.py](file:///c:/Users/adiit/Desktop/STIMULER/scripts/test_meeting_workflow.py) — Added assertions for `gemini-3.8-flash`, Data Table node presence, and multi-execution idempotency.
-11. [scripts/test_email_workflow.py](file:///c:/Users/adiit/Desktop/STIMULER/scripts/test_email_workflow.py) — Added assertions for `gemini-3.8-flash`, connected lifecycle inspector, draft cancellation, and reply-before-deadline suppression.
-12. [scripts/test_trend_workflow.py](file:///c:/Users/adiit/Desktop/STIMULER/scripts/test_trend_workflow.py) — Added assertions for `gemini-3.8-flash`, 4-country RSS nodes, and strict synthetic provenance.
-13. [docs/integration_setup.md](file:///c:/Users/adiit/Desktop/STIMULER/docs/integration_setup.md) — Updated model guidance, `$env` configuration, and credentials management.
-14. [docs/meeting_workflow_guide.md](file:///c:/Users/adiit/Desktop/STIMULER/docs/meeting_workflow_guide.md) — Updated architecture diagram and Data Table persistence details.
-15. [docs/email_workflow_guide.md](file:///c:/Users/adiit/Desktop/STIMULER/docs/email_workflow_guide.md) — Updated diagram, 6-state lifecycle details, and Gmail threading status.
-16. [docs/trend_workflow_guide.md](file:///c:/Users/adiit/Desktop/STIMULER/docs/trend_workflow_guide.md) — Updated diagram and 4-country RSS architecture.
-17. [docs/testing_report.md](file:///c:/Users/adiit/Desktop/STIMULER/docs/testing_report.md) — Appended Section 8 regression results.
+1. [workflows/meeting_to_execution.json](../workflows/meeting_to_execution.json) — Standardized on `gemini-3.8-flash`; incorporated native n8n Data Table nodes (`ProcessedMeetings`) for cross-execution deduplication; 20 nodes, 17 connections.
+2. [workflows/email_intelligence.json](../workflows/email_intelligence.json) — Standardized on `gemini-3.8-flash`; connected schedule trigger to 6-state lifecycle inspector node; repaired RFC draft options (`threadId`); 17 nodes, 14 connections.
+3. [workflows/trend_to_campaign.json](../workflows/trend_to_campaign.json) — Standardized on `gemini-3.8-flash`; added 4 distinct RSS Feed Read nodes (`IN`, `ID`, `BR`, `AR`) connected to schedule trigger; 19 nodes, 18 connections.
+4. [config/settings.example](../config/settings.example) — Configured `GEMINI_MODEL=gemini-3.8-flash`; clarified `$env` usage and secret storage.
+5. [prompts/*.md](../prompts/) — All 6 prompt templates updated to reference `Gemini 3.8 Flash (GA Stable)`.
+6. [test-data/sample_trends/trend_01_us_remote_hiring_surge.json](../test-data/sample_trends/trend_01_us_remote_hiring_surge.json) — Labeled `provenance: "synthetic_fixture"`, `fixture_id: "SYNTH-TREND-LATAM-001"`, zero fake metrics.
+7. [test-data/sample_trends/trend_02_australia_whv_quota_opening.json](../test-data/sample_trends/trend_02_australia_whv_quota_opening.json) — Labeled `provenance: "synthetic_fixture"`, verified live RSS URL, removed fake WoW percentage.
+8. [test-data/sample_trends/trend_03_ai_accent_anxiety_tiktok.json](../test-data/sample_trends/trend_03_ai_accent_anxiety_tiktok.json) — Labeled `provenance: "synthetic_fixture"`, `fixture_id: "SYNTH-TREND-GLOBAL-003"`, zero fake metrics.
+9. [scripts/verify_foundation.py](../scripts/verify_foundation.py) — Updated foundation checks to assert `gemini-3.8-flash`.
+10. [scripts/test_meeting_workflow.py](../scripts/test_meeting_workflow.py) — Added assertions for `gemini-3.8-flash`, Data Table node presence, and multi-execution idempotency.
+11. [scripts/test_email_workflow.py](../scripts/test_email_workflow.py) — Added assertions for `gemini-3.8-flash`, connected lifecycle inspector, draft cancellation, and reply-before-deadline suppression.
+12. [scripts/test_trend_workflow.py](../scripts/test_trend_workflow.py) — Added assertions for `gemini-3.8-flash`, 4-country RSS nodes, and strict synthetic provenance.
+13. [docs/integration_setup.md](integration_setup.md) — Updated model guidance, `$env` configuration, and credentials management.
+14. [docs/meeting_workflow_guide.md](meeting_workflow_guide.md) — Updated architecture diagram and Data Table persistence details.
+15. [docs/email_workflow_guide.md](email_workflow_guide.md) — Updated diagram, 6-state lifecycle details, and Gmail threading status.
+16. [docs/trend_workflow_guide.md](trend_workflow_guide.md) — Updated diagram and 4-country RSS architecture.
+17. [docs/testing_report.md](testing_report.md) — Appended Section 8 regression results.
 
 ---
 
@@ -126,7 +126,7 @@ All test suites were executed from a clean state and achieved **100% pass rate (
 | :--- | :---: | :--- |
 | **JSON Structural Validation** | `PASS` | Validated by Python JSON parser; adheres to standard n8n workflow schemas (nodes, types, typeVersions, connection matrices). |
 | **Four-Country RSS Feeds** | `PASS` | Directly verified HTTP 200 and XML parsing across IN, ID, BR, AR in live Python HTTP probe. |
-| **Fireflies.ai GraphQL API** | `PASS` | **Genuinely Tested Live.** Authenticated successfully against `https://api.fireflies.ai/graphql` as user `aditya nikam (adityatanajinikam@gmail.com)` (HTTP 200). |
+| **Fireflies.ai GraphQL API** | `PASS` | **Genuinely Tested Live.** Authenticated successfully against `https://api.fireflies.ai/graphql` as authenticated Fireflies workspace account (HTTP 200). |
 | **Google Gemini API** | `PASS` | **Genuinely Tested Live.** Authenticated against Google AI Studio `v1beta`. Verified live generation on `gemini-3.1-flash-lite` (HTTP 200) and `gemma-4-26b-a4b-it` (HTTP 200). `gemini-3.8-flash` confirmed active with temporary capacity demand spikes (HTTP 503). |
 | **Groq Cloud API** | `PASS` | **Genuinely Tested Live.** Authenticated against `https://api.groq.com/openai/v1/chat/completions`. Verified live inference on active models `qwen/qwen3.8-27b` (HTTP 200) and `openai/gpt-oss-120b` (HTTP 200). |
 | **Offline Test Simulation** | `SIMULATED` | Deterministic logic, 6-state email transitions, Data Table duplicate detection across runs, and mock sinks verified with `TEST_MODE=true`. |
