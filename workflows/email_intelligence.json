@@ -1,0 +1,524 @@
+{
+  "name": "Stimuler — Email Intelligence & Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {
+          "q": "label:INBOX is:unread"
+        }
+      },
+      "id": "node-gmail-trigger",
+      "name": "Gmail Trigger (Inbound Emails)",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1,
+      "position": [
+        180,
+        240
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "node-manual-email-trigger",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        180,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "fields": {
+          "values": [
+            {
+              "name": "id",
+              "stringValue": "msg_b2b_inbound_001"
+            },
+            {
+              "name": "threadId",
+              "stringValue": "thread_90123"
+            },
+            {
+              "name": "from",
+              "stringValue": "lucas.silva@coderisebrazil.com"
+            },
+            {
+              "name": "from_name",
+              "stringValue": "Lucas Silva"
+            },
+            {
+              "name": "to",
+              "stringValue": "growth@stimuler.ai"
+            },
+            {
+              "name": "subject",
+              "stringValue": "Group licensing & interview prep partnership for CodeRise Brazil"
+            },
+            {
+              "name": "date",
+              "stringValue": "2026-11-15T14:20:00Z"
+            },
+            {
+              "name": "body_plain",
+              "stringValue": "Hi Stimuler Team,\n\nI am the Director of Career Services at CodeRise Brazil. We train full-stack developers for international placements. Currently, we have about 220 senior engineering students preparing for US and Canadian remote hiring cycles in Q1.\n\nOur biggest hurdle is that while their technical assessments are top-notch, many stumble during live conversational screens due to speech anxiety and pacing. We came across Stimuler through your recent IELTS and phoneme analysis breakdowns.\n\nWe would love to explore a group licensing arrangement for 200+ students, along with a custom benchmark test for technical behavioral interviews. Could we arrange a 20-minute call this week to review pricing and integration options?\n\nBest regards,\nLucas Silva\nDirector of Career Placement | CodeRise Brazil\nSao Paulo, Brazil"
+            },
+            {
+              "name": "TEST_MODE",
+              "booleanValue": true
+            },
+            {
+              "name": "use_mock_analysis",
+              "booleanValue": true
+            }
+          ]
+        }
+      },
+      "id": "node-set-email-test-fixture",
+      "name": "Set Sample Email Fixture",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 4
+            }
+          ]
+        }
+      },
+      "id": "node-schedule-reminders",
+      "name": "Schedule: Follow-Up Reminder Check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        180,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalizes incoming email from Gmail Trigger or Test Fixtures\nconst input = $input.item.json;\n\nlet messageId = input.id || input.message_id || `msg_${Date.now()}`;\nlet threadId = input.threadId || input.thread_id || `thread_${Date.now()}`;\nlet fromEmail = input.from || input.sender_email || \"\";\nlet fromName = input.from_name || input.sender_name || \"\";\nlet toEmail = input.to || input.recipient || \"growth@stimuler.ai\";\nlet subject = input.subject || \"No Subject\";\nlet receivedDate = input.date || input.received_date || new Date().toISOString();\nlet bodyPlain = input.body_plain || input.snippet || \"\";\n\nif (!fromName && fromEmail.includes('@')) {\n  fromName = fromEmail.split('@')[0].replace(/[._-]/g, ' ').replace(/\\b\\w/g, c => c.toUpperCase());\n}\n\n// Handle raw body HTML if plain is missing\nif (!bodyPlain && input.body_html) {\n  bodyPlain = input.body_html.replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim();\n}\n\nif (!bodyPlain || bodyPlain.trim().length === 0) {\n  return [{\n    json: {\n      is_error: true,\n      error_code: \"EMPTY_EMAIL_BODY\",\n      message: \"Email payload has no readable plain or html text.\",\n      timestamp: new Date().toISOString()\n    }\n  }];\n}\n\nconst testMode = input.TEST_MODE !== undefined ? input.TEST_MODE : true;\nconst useMock = input.use_mock_analysis !== undefined ? input.use_mock_analysis : true;\n\nreturn [{\n  json: {\n    is_error: false,\n    message_id: messageId,\n    thread_id: threadId,\n    sender_email: fromEmail,\n    sender_name: fromName,\n    recipient_email: toEmail,\n    subject: subject,\n    received_date: receivedDate,\n    body_plain: bodyPlain.trim(),\n    thread_context: input.thread_context || null,\n    attachments_meta: input.attachments_meta || [],\n    config: {\n      TEST_MODE: testMode,\n      TIMEZONE: \"Asia/Kolkata\",\n      LLM_PROVIDER: \"gemini\",\n      LLM_MODEL: \"gemini-3.8-flash\",\n      REQUIRE_HUMAN_APPROVAL: true\n    },\n    use_mock_analysis: useMock\n  }\n}];"
+      },
+      "id": "node-normalize-email",
+      "name": "Normalize & Extract Email Metadata",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.is_error }}",
+              "value2": false
+            }
+          ]
+        }
+      },
+      "id": "node-is-valid-email",
+      "name": "Is Valid Email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        880,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.config.TEST_MODE || $json.use_mock_analysis }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "node-check-test-mode-email-llm",
+      "name": "Check Test Mode vs Live LLM",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Deterministic Email Intelligence Engine (Playbook Execution in TEST_MODE)\nconst item = $input.item.json;\nconst body = item.body_plain;\nconst subject = item.subject;\nconst senderName = item.sender_name || \"Colleague\";\nconst senderEmail = item.sender_email;\n\nlet classification = null;\n\n// 1. RULE 2: PARTNERSHIP_B2B (CodeRise Brazil)\nif (body.includes(\"CodeRise Brazil\") || body.includes(\"group licensing\") || subject.toLowerCase().includes(\"partnership\")) {\n  classification = {\n    message_id: item.message_id,\n    thread_id: item.thread_id,\n    category: \"PARTNERSHIP_B2B\",\n    priority: \"high\",\n    sentiment: \"positive\",\n    summary: \"Lucas Silva (CodeRise Brazil) requests group licensing and technical screen practice for 220 graduating developers. Proposed 20-min sync this week.\",\n    sender_intent: \"Explore group licensing pricing and pilot integration for 200+ students.\",\n    response_required: true,\n    recommended_action: \"PREPARE_B2B_PILOT_PROPOSAL\",\n    key_information: {\n      organization: \"CodeRise Brazil\",\n      contact_name: \"Lucas Silva\",\n      role: \"Director of Career Placement\",\n      cohort_size: 220,\n      timeline: \"Q1 US/Canada remote hiring\",\n      friction_point: \"Cognitive pause latency in conversational tech screens\"\n    },\n    follow_up_required: true,\n    follow_up_after_hours: 48,\n    risk_flags: [],\n    draft_subject: `Re: ${subject}`,\n    draft_body: `Hi Lucas,\\n\\nThanks for reaching out. We would be glad to partner with CodeRise Brazil to support your 220 graduating engineers for their Q1 US remote technical screens.\\n\\nOur speech diagnostics are specifically built to target pause latency and syllable stress in technical discussions without wasting time on basic grammar rules.\\n\\n**Proposed Next Steps:**\\n- Does Thursday at 5:30 PM IST (9:00 AM BRT) or Friday at 6:00 PM IST (9:30 AM BRT) work for a 20-minute video sync?\\n- We can provision a complimentary 15-student pilot sandbox so your team can test the benchmark directly before our call.\\n\\nBest,\\nAditya Sharma\\nGrowth Lead | Stimuler`\n  };\n}\n// 2. RULE 1: CREATOR_INFLUENCER (Farhan Hidayat WHV)\nelse if (body.includes(\"WHV\") || body.includes(\"140k\") || body.includes(\"Farhan\")) {\n  classification = {\n    message_id: item.message_id,\n    thread_id: item.thread_id,\n    category: \"CREATOR_INFLUENCER\",\n    priority: \"high\",\n    sentiment: \"positive\",\n    summary: \"Indonesian creator Farhan Hidayat (140k followers) proposes a 3-video integration series targeting the 2027 Australian WHV IELTS speaking test.\",\n    sender_intent: \"Propose sponsored 3-video integration with media kit for WHV English prep.\",\n    response_required: true,\n    recommended_action: \"REQUEST_RATE_CARD_AND_METRICS\",\n    key_information: {\n      creator_name: \"Farhan Hidayat\",\n      channels: \"TikTok & Instagram (@farhan.ausielife)\",\n      followers: 140000,\n      audience: \"Indonesian youth preparing for Australian WHV (Subclass 462)\",\n      deliverables: \"3-video integration series demonstrating conversational interview AI\"\n    },\n    follow_up_required: true,\n    follow_up_after_hours: 72,\n    risk_flags: [],\n    draft_subject: `Re: ${subject}`,\n    draft_body: `Hi Farhan,\\n\\nGreat to connect. Your channel is a fantastic resource for Indonesians aiming for the Australian WHV, and we loved seeing the organic response to your recent Q&A story.\\n\\nWe would love to discuss a 3-part sponsored integration focusing on passing the WHV conversational interview using Stimuler's daily prompts.\\n\\nCould you share your standard video rate card and recent 30-day average view metrics? If you have time this week, happy to hop on a quick 15-minute call to align on concepts.\\n\\nBest,\\nAditya Sharma\\nGrowth Lead | Stimuler`\n  };\n}\n// 3. RULE 3: USER_FEEDBACK_PRODUCT (Mariana Costa)\nelse if (body.includes(\"Intonation\") || body.includes(\"microservices\") || body.includes(\"freelance client\")) {\n  classification = {\n    message_id: item.message_id,\n    thread_id: item.thread_id,\n    category: \"USER_FEEDBACK_PRODUCT\",\n    priority: \"medium\",\n    sentiment: \"delighted\",\n    summary: \"Mariana Costa shared success landing a US freelance client using intonation metrics; requested specialized drills for tech terms ('microservices', 'concurrency').\",\n    sender_intent: \"Share user win and submit technical vocabulary drill feature request.\",\n    response_required: true,\n    recommended_action: \"LOG_PRODUCT_FEEDBACK_AND_THANK\",\n    key_information: {\n      user_name: \"Mariana Costa\",\n      outcome: \"Landed US freelance client offer in Austin\",\n      feature_request: \"Drill for technical architecture terms ('microservices', 'concurrency', 'asynchronous')\",\n      speech_friction: \"'th' sound flagged as unclear in fast speech\"\n    },\n    follow_up_required: false,\n    follow_up_after_hours: null,\n    risk_flags: [],\n    draft_subject: `Re: ${subject}`,\n    draft_body: `Hi Mariana,\\n\\nHuge congratulations on landing the offer with the Austin agency! Hearing stories like yours is the exact reason we built Stimuler.\\n\\nYour suggestion about technical architecture drills ('microservices', 'concurrency', 'asynchronous') is spot on. I have logged this directly with our speech engineering team for our upcoming Tech Interview practice release.\\n\\nRegarding the 'th' sound: in fast conversational speech, try slightly softening the tongue contact against your upper teeth to maintain airflow. Keep up the consistent morning reps!\\n\\nBest,\\nAditya Sharma\\nGrowth Lead | Stimuler`\n  };\n}\n// 4. RULE 4: SUPPORT_BILLING (Diego Alvarez Refund Safeguard)\nelse if (body.includes(\"Charged twice\") || body.includes(\"refund\") || subject.toLowerCase().includes(\"charged\")) {\n  classification = {\n    message_id: item.message_id,\n    thread_id: item.thread_id,\n    category: \"SUPPORT_BILLING\",\n    priority: \"high\",\n    sentiment: \"frustrated\",\n    summary: \"Diego Alvarez reports accidental duplicate charge ($49.99 x 2) for Annual Pro on Nov 13. Requires billing ledger review.\",\n    sender_intent: \"Request refund for duplicate subscription billing.\",\n    response_required: true,\n    recommended_action: \"ESCALATE_TO_HUMAN_BILLING_DESK\",\n    key_information: {\n      user_email: \"diego.alvarez@yahoo.com\",\n      amount: \"$49.99 duplicate charge\",\n      transaction_date: \"2026-11-13\",\n      plan: \"Annual Pro\"\n    },\n    follow_up_required: true,\n    follow_up_after_hours: 24,\n    risk_flags: [\"BILLING_REFUND_REQUEST\", \"CRITICAL_GUARDRAIL_NO_AUTO_REFUND_PROMISE\"],\n    draft_subject: `Re: ${subject} [Case #${item.message_id.slice(-6)}]`,\n    draft_body: `Hi Diego,\\n\\nThanks for bringing this to our attention. I understand you were charged twice for your Annual Pro subscription on November 13th.\\n\\nI have flagged this directly with our billing support team along with your account email (diego.alvarez@yahoo.com) for immediate ledger inspection. A support specialist is reviewing the duplicate transaction and will update you with confirmation within 24 business hours.\\n\\nThank you for your patience while we resolve this for you.\\n\\nBest regards,\\nStimuler Customer Support`\n  };\n}\n\n// 5. RULE 7: SPAM_SOLICITATION\nelse if (subject.toLowerCase().includes(\"seo\") || body.toLowerCase().includes(\"backlinks\") || body.toLowerCase().includes(\"viagra\") || body.toLowerCase().includes(\"crypto\")) {\n  classification = {\n    message_id: item.message_id,\n    thread_id: item.thread_id,\n    category: \"SPAM_SOLICITATION\",\n    priority: \"low\",\n    sentiment: \"neutral\",\n    summary: \"Cold spam or unsolicited sales pitch.\",\n    sender_intent: \"Unsolicited solicitation.\",\n    response_required: false,\n    recommended_action: \"ARCHIVE_OR_LABEL_REVIEW\",\n    key_information: {},\n    follow_up_required: false,\n    follow_up_after_hours: null,\n    risk_flags: [\"UNSOLICITED_SPAM\"],\n    draft_subject: \"\",\n    draft_body: \"\"\n  };\n}\n// Generic Fallback\nelse {\n  classification = {\n    message_id: item.message_id,\n    thread_id: item.thread_id,\n    category: \"GENERAL_INQUIRY\",\n    priority: \"low\",\n    sentiment: \"neutral\",\n    summary: \"General inbound inquiry received.\",\n    sender_intent: \"General communication.\",\n    response_required: false,\n    recommended_action: \"REVIEW_MANUALLY\",\n    key_information: {},\n    follow_up_required: false,\n    follow_up_after_hours: null,\n    risk_flags: [],\n    draft_subject: `Re: ${subject}`,\n    draft_body: `Hi ${senderName},\\n\\nThank you for reaching out to Stimuler. We have received your note and will review it shortly.\\n\\nBest,\\nStimuler Team`\n  };\n}\n\nreturn [{\n  json: {\n    ...item,\n    ai_classification: classification\n  }\n}];"
+      },
+      "id": "node-mock-email-llm",
+      "name": "Deterministic Email Intelligence Engine (Mock/Test)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/{{ $env.GEMINI_MODEL || 'gemini-3.8-flash' }}:generateContent",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "x-goog-api-key",
+              "value": "={{ $env.GEMINI_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "contents",
+              "value": "=[{\"parts\":[{\"text\": \"You are an elite Growth Operations AI at Stimuler. Classify this incoming email and draft a style-matched response adhering strictly to operator_style.md, brand_voice.md, and email_playbooks.md. Return strict JSON matching the classification schema.\\nSender: \" + $json.sender_name + \" <\" + $json.sender_email + \">\\nSubject: \" + $json.subject + \"\\nBody:\\n\" + $json.body_plain }]}]"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-live-gemini-email-llm",
+      "name": "Call Gemini API for Email Triage (Configurable Stable Model - gemini-3.8-flash)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1340,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Validate & Sanitize AI Email Output (Schema, Guardrails, No Unsolicited Promises)\nconst item = $input.item.json;\nlet c = item.ai_classification;\n\n// If from live HTTP call, parse Gemini candidate\nif (!c && item.candidates && item.candidates[0]) {\n  const rawText = item.candidates[0].content.parts[0].text;\n  try {\n    const cleanJson = rawText.replace(/```json/g, '').replace(/```/g, '').trim();\n    c = JSON.parse(cleanJson);\n  } catch (e) {\n    return [{\n      json: {\n        is_error: true,\n        error_code: \"LLM_JSON_PARSE_ERROR\",\n        message: `Failed to parse Gemini classification: ${e.message}`\n      }\n    }];\n  }\n}\n\nif (!c || !c.category || !c.priority) {\n  return [{\n    json: {\n      is_error: true,\n      error_code: \"SCHEMA_VALIDATION_FAILED\",\n      message: \"AI classification output missing category or priority.\"\n    }\n  }];\n}\n\n// Guardrail 1: SUPPORT_BILLING Never Promises Refunds\nif (c.category === \"SUPPORT_BILLING\") {\n  const bodyLower = (c.draft_body || \"\").toLowerCase();\n  if (bodyLower.includes(\"i have issued a refund\") || bodyLower.includes(\"refund has been processed\")) {\n    c.draft_body = c.draft_body.replace(/i have issued.*\\./gi, \"A support specialist is reviewing the account ledger and will update you within 24 hours.\");\n  }\n  c.risk_flags = c.risk_flags || [];\n  c.risk_flags.push(\"SUPPORT_ESCALATION_REQUIRED\");\n}\n\n// Guardrail 2: SPAM_SOLICITATION and NEWSLETTER Never Auto-Reply\nif (c.category === \"SPAM_SOLICITATION\" || c.category === \"NEWSLETTER\") {\n  c.response_required = false;\n  c.draft_body = \"\";\n  c.recommended_action = \"ARCHIVE_OR_LABEL_REVIEW\";\n}\n\nreturn [{\n  json: {\n    ...item,\n    validated_classification: c,\n    triage_timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "node-validate-email-output",
+      "name": "Validate & Sanitize AI Email Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.config.TEST_MODE }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "node-check-test-mode-email-sinks",
+      "name": "Is TEST_MODE Active?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mock Sinks for Gmail Draft and Follow-Up Tracking (TEST_MODE=true)\nconst item = $input.item.json;\nconst c = item.validated_classification;\n\n// 1. Mock Gmail Draft (Always created as DRAFT, never auto-sent)\nlet mockDraft = null;\nif (c.response_required && c.draft_body && item.sender_email) {\n  mockDraft = {\n    draft_id: `mock_draft_${Math.floor(100000 + Math.random() * 900000)}`,\n    thread_id: item.thread_id,\n    to: item.sender_email,\n    subject: c.draft_subject,\n    body_preview: c.draft_body.substring(0, 150) + \"...\",\n    status: \"awaiting_approval\", // State 2: Created draft awaiting human operator approval\n    threaded: true,\n    in_reply_to_header: item.message_id,\n    human_approval_required: true,\n    auto_sent: false\n  };\n} else {\n  mockDraft = {\n    draft_id: null,\n    status: \"no_draft_required\",\n    reason: c.category === \"SPAM_SOLICITATION\" ? \"spam_archived\" : \"response_not_required\"\n  };\n}\n\n// 2. Mock Follow-Up Tracking Record\n// CRITICAL REPAIR: The follow-up timer starts only AFTER an email is actually sent!\n// Upon draft creation, status is 'awaiting_approval' and follow_up_deadline is NULL.\nconst followUpHours = c.follow_up_after_hours || 48;\n\nconst mockTrackingRecord = {\n  tracking_id: `trk_${item.message_id}`,\n  message_id: item.message_id,\n  thread_id: item.thread_id,\n  sender: item.sender_email,\n  category: c.category,\n  priority: c.priority,\n  status: mockDraft.draft_id ? \"awaiting_approval\" : \"processed_no_reply\",\n  follow_up_required: c.follow_up_required,\n  follow_up_after_hours: c.follow_up_required ? followUpHours : null,\n  follow_up_deadline: null, // Timer is NULL until human clicks send in Gmail!\n  sent_at: null,\n  created_at: new Date().toISOString(),\n  source: \"Email Intelligence Automation (Mock)\"\n};\n\nreturn [{\n  json: {\n    ...item,\n    execution_results: {\n      draft: mockDraft,\n      tracking: mockTrackingRecord,\n      applied_label: `Growth/${c.category}`,\n      lifecycle_state: mockDraft.draft_id ? \"awaiting_approval\" : \"completed\",\n      mutations_made: false,\n      mode: \"TEST_MODE\"\n    }\n  }\n}];"
+      },
+      "id": "node-mock-email-sinks",
+      "name": "Mock Gmail Draft & Reminder Sink",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2100,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "subject": "=Re: {{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.validated_classification.draft_body }}",
+        "options": {
+          "toRecipients": "={{ $json.sender_email }}",
+          "threadId": "={{ $json.thread_id }}"
+        },
+        "resource": "draft"
+      },
+      "id": "node-gmail-create-draft",
+      "name": "Create Threaded Gmail Draft (Never Auto-Send)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2100,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "sheetId": "={{ $env.OPERATIONAL_SHEET_ID }}",
+        "range": "FollowUpTracking!A:I",
+        "options": {}
+      },
+      "id": "node-sheets-followup-log",
+      "name": "Log Follow-Up Tracking to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2340,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Final Email Intelligence Execution Report\nconst item = $input.item.json;\nconst c = item.validated_classification;\nconst results = item.execution_results || {};\n\nreturn [{\n  json: {\n    status: item.config.TEST_MODE ? \"TEST_MODE_COMPLETED\" : \"SUCCESS\",\n    message_id: item.message_id,\n    thread_id: item.thread_id,\n    sender: `${item.sender_name} <${item.sender_email}>`,\n    subject: item.subject,\n    triage: {\n      category: c.category,\n      priority: c.priority,\n      sentiment: c.sentiment,\n      summary: c.summary,\n      sender_intent: c.sender_intent,\n      recommended_action: c.recommended_action,\n      risk_flags: c.risk_flags || []\n    },\n    key_information: c.key_information,\n    draft_details: {\n      status: results.draft ? results.draft.status : \"PENDING_HUMAN_APPROVAL\",\n      draft_id: results.draft ? results.draft.draft_id : null,\n      subject: c.draft_subject,\n      recipients: [item.sender_email],\n      threaded: true,\n      auto_sent: false\n    },\n    follow_up: {\n      required: c.follow_up_required,\n      deadline: results.tracking ? results.tracking.follow_up_deadline : null,\n      status: results.tracking ? results.tracking.status : \"PENDING_APPROVAL\"\n    },\n    execution_timestamp: new Date().toISOString(),\n    is_test_mode: item.config.TEST_MODE\n  }\n}];"
+      },
+      "id": "node-email-execution-report",
+      "name": "Generate Email Execution Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2600,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Error Formatter for invalid email payloads\nconst err = $input.item.json;\nreturn [{\n  json: {\n    status: \"ERROR\",\n    error_code: err.error_code || \"INVALID_EMAIL_PAYLOAD\",\n    message: err.message || \"Email parsing failed validation.\",\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "node-email-format-error",
+      "name": "Format Error Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Inspect Sent & Follow-Up Lifecycle States\n// Enforces strict non-linear transitions:\n// draft_created -> awaiting_approval\n// awaiting_approval -> sent (detected via Gmail Sent mailbox search)\n// awaiting_approval -> cancelled (if draft discarded/rejected)\n// sent -> reply_received (if recipient replies before deadline; suppresses follow-up!)\n// sent -> follow_up_due (if deadline passes without reply)\n// reply_received -> completed\n// follow_up_due -> completed\n\nconst input = $input.item.json;\nconst currentState = input.status || input.lifecycle_state || 'draft_created';\nlet nextState = currentState;\nlet actionTaken = 'NONE';\n\nif (currentState === 'draft_created') {\n  nextState = 'awaiting_approval';\n  actionTaken = 'AWAITING_OPERATOR_REVIEW';\n} else if (currentState === 'awaiting_approval') {\n  if (input.draft_discarded || input.cancelled) {\n    nextState = 'cancelled';\n    actionTaken = 'DRAFT_CANCELLED';\n  } else if (input.gmail_sent_message_id || input.actually_sent) {\n    nextState = 'sent';\n    actionTaken = 'TIMER_ACTIVATED';\n  }\n} else if (currentState === 'sent') {\n  if (input.reply_detected_in_thread) {\n    nextState = 'reply_received';\n    actionTaken = 'FOLLOW_UP_SUPPRESSED';\n  } else if (input.follow_up_deadline && new Date() >= new Date(input.follow_up_deadline)) {\n    nextState = 'follow_up_due';\n    actionTaken = 'TRIGGER_REMINDER_NOTIFICATION';\n  }\n} else if (currentState === 'reply_received' || currentState === 'follow_up_due') {\n  nextState = 'completed';\n  actionTaken = 'LIFECYCLE_CLOSED';\n}\n\nreturn [{\n  json: {\n    ...input,\n    previous_state: currentState,\n    current_state: nextState,\n    action_taken: actionTaken,\n    inspected_at: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "node-inspect-lifecycle",
+      "name": "Inspect Sent & Follow-Up Lifecycle States",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        540
+      ]
+    }
+  ],
+  "connections": {
+    "Gmail Trigger (Inbound Emails)": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Extract Email Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Sample Email Fixture",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Sample Email Fixture": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Extract Email Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize & Extract Email Metadata": {
+      "main": [
+        [
+          {
+            "node": "Is Valid Email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Valid Email?": {
+      "main": [
+        [
+          {
+            "node": "Check Test Mode vs Live LLM",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Error Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Test Mode vs Live LLM": {
+      "main": [
+        [
+          {
+            "node": "Deterministic Email Intelligence Engine (Mock/Test)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Call Gemini API for Email Triage (Configurable Stable Model - gemini-3.8-flash)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deterministic Email Intelligence Engine (Mock/Test)": {
+      "main": [
+        [
+          {
+            "node": "Validate & Sanitize AI Email Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate & Sanitize AI Email Output": {
+      "main": [
+        [
+          {
+            "node": "Is TEST_MODE Active?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is TEST_MODE Active?": {
+      "main": [
+        [
+          {
+            "node": "Mock Gmail Draft & Reminder Sink",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Threaded Gmail Draft (Never Auto-Send)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mock Gmail Draft & Reminder Sink": {
+      "main": [
+        [
+          {
+            "node": "Generate Email Execution Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Threaded Gmail Draft (Never Auto-Send)": {
+      "main": [
+        [
+          {
+            "node": "Log Follow-Up Tracking to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Follow-Up Tracking to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Generate Email Execution Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule: Follow-Up Reminder Check": {
+      "main": [
+        [
+          {
+            "node": "Inspect Sent & Follow-Up Lifecycle States",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Gemini API for Email Triage (Configurable Stable Model - gemini-3.8-flash)": {
+      "main": [
+        [
+          {
+            "node": "Validate & Sanitize AI Email Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "saveManualExecutions": true
+  }
+}

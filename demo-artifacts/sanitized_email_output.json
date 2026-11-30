@@ -1,0 +1,44 @@
+{
+  "status": "TEST_MODE_COMPLETED",
+  "workflow": "Email Intelligence & Automation",
+  "execution_timestamp": "2026-11-16T00:36:00Z",
+  "mode": "TEST_MODE",
+  "inbound_metadata": {
+    "message_id": "msg_b2b_inbound_001",
+    "thread_id": "thread_90123",
+    "sender": "lucas.silva@coderisebrazil.com",
+    "subject": "Group licensing & interview prep partnership for CodeRise Brazil"
+  },
+  "triage_and_classification": {
+    "category": "PARTNERSHIP_B2B",
+    "priority": "high",
+    "sentiment": "positive",
+    "summary": "Lucas Silva (CodeRise Brazil) requests group licensing and technical screen practice for 220 graduating developers.",
+    "recommended_action": "PREPARE_B2B_PILOT_PROPOSAL",
+    "key_information": {
+      "organization": "CodeRise Brazil",
+      "contact_name": "Lucas Silva",
+      "cohort_size": 220,
+      "timeline": "Q1 US/Canada remote hiring"
+    }
+  },
+  "style_matched_draft": {
+    "draft_subject": "Re: Group licensing & interview prep partnership for CodeRise Brazil",
+    "draft_body": "Hi Lucas,\n\nThanks for reaching out. We would be glad to partner with CodeRise Brazil to support your 220 graduating engineers for their Q1 US remote technical screens.\n\nOur speech diagnostics are specifically built to target pause latency and syllable stress in technical discussions without wasting time on basic grammar rules.\n\n**Proposed Next Steps:**\n- Does Thursday at 5:30 PM IST (9:00 AM BRT) or Friday at 6:00 PM IST (9:30 AM BRT) work for a 20-minute video sync?\n- We can provision a complimentary 15-student pilot sandbox so your team can test the benchmark directly before our call.\n\nBest,\nAditya Sharma\nGrowth Lead | Stimuler",
+    "human_approval_required": true,
+    "auto_sent": false
+  },
+  "follow_up_lifecycle": {
+    "current_state": "awaiting_approval",
+    "timer_status": "INACTIVE (Follow-up deadline is NULL until human clicks send in Gmail)",
+    "follow_up_after_hours": 48,
+    "follow_up_deadline": null,
+    "reply_suppression_enabled": true
+  },
+  "threading_spec": {
+    "thread_id": "thread_90123",
+    "in_reply_to_header": "msg_b2b_inbound_001",
+    "references_header": "msg_b2b_inbound_001",
+    "live_placement_status": "UNVERIFIED (Requires live Google Workspace OAuth)"
+  }
+}

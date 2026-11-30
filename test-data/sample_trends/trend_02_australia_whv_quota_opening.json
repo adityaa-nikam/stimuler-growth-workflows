@@ -1,0 +1,19 @@
+{
+  "provenance": "synthetic_fixture",
+  "fixture_id": "SYNTH-TREND-ID-002",
+  "trend_id": "TREND-RAW-002",
+  "source_platform": "GOOGLE_TRENDS_RSS_DAILY_QUERY",
+  "source_url": "https://trends.google.com/trending/rss?geo=ID",
+  "title": "[SYNTHETIC TEST FIXTURE] Google Trends Daily Search Interest: IELTS WHV Australia in Indonesia",
+  "published_date": "2026-11-14T08:00:00Z",
+  "summary": "Demonstration scenario for Indonesian market mobility: Daily trending search interest around 'IELTS WHV Australia' and 'syarat bahasa inggris WHV' following Australian working holiday visa announcements. Indonesian applicants need to pass conversational English assessments for visa eligibility.",
+  "keywords": [
+    "IELTS WHV Australia",
+    "Subclass 462 Indonesia",
+    "Speaking test WHV",
+    "Kerja di Australia"
+  ],
+  "metrics": null,
+  "metrics_note": "Google Trends RSS provides daily trending search queries; no keyword historical growth percentage is claimed or fabricated.",
+  "note": "Synthetic demo fixture for pipeline testing. Live Trending Now RSS endpoint verified at https://trends.google.com/trending/rss?geo=ID."
+}

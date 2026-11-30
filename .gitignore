@@ -1,0 +1,9 @@
+.env
+*.env
+__pycache__/
+*.pyc
+.system_generated/
+scratch/
+n8n 3 worflows/
+
+

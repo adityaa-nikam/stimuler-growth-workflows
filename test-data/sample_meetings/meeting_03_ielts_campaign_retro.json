@@ -1,0 +1,21 @@
+{
+  "id": "meeting_retro_7749",
+  "title": "Indonesian WHV 7-Day Challenge Sprint Retrospective",
+  "date": "2026-11-14T11:00:00Z",
+  "duration": 1500,
+  "organizer_email": "aditya.growth@stimuler.ai",
+  "participants": [
+    {
+      "name": "Aditya Sharma",
+      "email": "aditya.growth@stimuler.ai",
+      "role": "Growth Lead"
+    },
+    {
+      "name": "Rizky Pratama",
+      "email": "rizky@stimuler.ai",
+      "role": "Community Lead (SEA)"
+    }
+  ],
+  "raw_notes": "Sprint Retro summary: 1,420 Indonesian applicants joined the Telegram challenge over 7 days. Day 1 activation was 82%, but dropped to 44% on Day 4 due to lack of automated WhatsApp reminders. Key decision: Implement an automated morning prompt bot on Telegram and a shareable completion badge. Tasks: Rizky to draft 5 localized prompt templates by Nov 18; Aditya to automate the Telegram bot reminder triggers via n8n by Nov 20. Follow-up sync scheduled for Nov 21 at 2:00 PM IST."
+}
+

@@ -1,0 +1,67 @@
+{
+  "id": "fireflies_mtg_982341",
+  "title": "Stimuler Growth Sprint & LatAm Dev Expansion Sync",
+  "date": "2026-11-18T10:00:00Z",
+  "duration": 1820,
+  "organizer_email": "akshay@stimuler.ai",
+  "participants": [
+    {
+      "name": "Akshay Akash",
+      "email": "akshay@stimuler.ai",
+      "role": "Founder & CEO"
+    },
+    {
+      "name": "Aditya Sharma",
+      "email": "aditya.growth@stimuler.ai",
+      "role": "Growth Lead"
+    },
+    {
+      "name": "Camila Rodriguez",
+      "email": "camila@latamdevacademy.com",
+      "role": "Head of Partnerships, LatAm Dev Academy"
+    }
+  ],
+  "transcript": [
+    {
+      "speaker": "Akshay Akash",
+      "timestamp": "00:01",
+      "text": "Hey everyone, thanks for hopping on. Camila, great to connect. Aditya and I wanted to discuss how Stimuler can support your graduating engineers preparing for US remote technical screens."
+    },
+    {
+      "speaker": "Camila Rodriguez",
+      "timestamp": "00:45",
+      "text": "Thanks Akshay. In Brazil and Argentina, our students code at a senior level, but 65% get filtered out during the initial 15-minute behavioral phone screen because of verbal hesitation and cadence. They know English, but they freeze up under pressure."
+    },
+    {
+      "speaker": "Aditya Sharma",
+      "timestamp": "02:10",
+      "text": "That matches exactly what our speech data shows. It's not a vocabulary problem—it's cognitive pause latency and syllable stress on technical terminology. We can set up a custom 10-question technical interview practice track inside Stimuler for your December cohort."
+    },
+    {
+      "speaker": "Camila Rodriguez",
+      "timestamp": "03:50",
+      "text": "That sounds fantastic. We have 350 developers graduating on December 15th. Could you provide a 30-developer pilot starting next Monday, November 23rd?"
+    },
+    {
+      "speaker": "Akshay Akash",
+      "timestamp": "04:30",
+      "text": "Absolutely. Let's do it. Aditya, can you own the cohort onboarding setup and send Camila the custom diagnostic link by this Friday, November 20th?"
+    },
+    {
+      "speaker": "Aditya Sharma",
+      "timestamp": "05:10",
+      "text": "Done. I'll configure the 30 pilot licenses, draft the orientation guide, and send over the tracking link by Friday 5 PM IST."
+    },
+    {
+      "speaker": "Camila Rodriguez",
+      "timestamp": "05:40",
+      "text": "Great! Let's schedule a 30-minute pilot review on Tuesday, December 1st at 4:00 PM IST (7:30 AM BRT)."
+    },
+    {
+      "speaker": "Akshay Akash",
+      "timestamp": "06:15",
+      "text": "Perfect. Aditya will send the calendar invite and a recap email with the pilot milestones today."
+    }
+  ]
+}
+

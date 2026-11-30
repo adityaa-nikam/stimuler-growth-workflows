@@ -1,0 +1,7 @@
+{
+  "processed_keys": [
+    "idemp_fireflies_mtg_982341_2026-11-18T10:00:00Z"
+  ],
+  "last_updated": "2026-11-15T14:50:00Z",
+  "description": "Persistent idempotency ledger for Meeting-to-Execution automation to prevent duplicate calendar booking or draft creation across retries."
+}

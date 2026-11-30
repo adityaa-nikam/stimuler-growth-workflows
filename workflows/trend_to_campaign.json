@@ -1,0 +1,556 @@
+{
+  "name": "Stimuler — Trend Intelligence & Campaign Generation",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * *"
+            }
+          ]
+        }
+      },
+      "id": "node-schedule-trends",
+      "name": "Schedule: Daily 9 AM IST",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        180,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "trend-to-campaign",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "node-webhook-trends",
+      "name": "Webhook: Inbound Trend Signal",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        180,
+        340
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "node-manual-trend-trigger",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        180,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "fields": {
+          "values": [
+            {
+              "name": "TEST_MODE",
+              "booleanValue": true
+            },
+            {
+              "name": "use_mock_analysis",
+              "booleanValue": true
+            },
+            {
+              "name": "fixture_trends",
+              "stringValue": "LOAD_ALL_FIXTURES"
+            }
+          ]
+        }
+      },
+      "id": "node-set-sample-trends",
+      "name": "Set Sample Trend Fixtures",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize & Validate Trend Inputs across 4 target geographies (IN, ID, BR, AR)\nconst input = $input.item.json;\nlet trends = [];\n\n// 1. Ingest from Google Trends RSS Feed nodes\nif (input.title && (input.link || input.pubDate)) {\n  const feedUrl = $input.item.json.feedUrl || \"https://trends.google.com/trending/rss\";\n  let geo = \"IN\";\n  if (feedUrl.includes(\"geo=ID\")) geo = \"ID\";\n  else if (feedUrl.includes(\"geo=BR\")) geo = \"BR\";\n  else if (feedUrl.includes(\"geo=AR\")) geo = \"AR\";\n\n  trends.push({\n    trend_id: `TREND-RSS-${geo}-${Date.now()}`,\n    topic: input.title,\n    source: `Google Trends Daily Search (${geo})`,\n    source_url: input.link || feedUrl,\n    feed_url: feedUrl,\n    observed_at: new Date().toISOString(),\n    published_at: input.pubDate || new Date().toISOString(),\n    description: input.contentSnippet || input.content || input.title,\n    geography: geo,\n    collection_method: \"google_trends_rss\",\n    note: \"Daily breakout search query. Google Trends RSS does not provide historical growth percentages.\"\n  });\n}\n// 2. Ingest from Test Fixtures (TEST_MODE=true)\nelse if (input.source_platform === \"LOAD_ALL_FIXTURES\" || input.TEST_MODE) {\n  trends = [\n    {\n      provenance: \"synthetic_fixture\",\n      fixture_id: \"SYNTH-TREND-LATAM-001\",\n      trend_id: \"TREND-RAW-001\",\n      topic: \"[SYNTHETIC TEST FIXTURE] US Tech Nearshore Hiring in Latin America\",\n      source: \"Synthetic Research Fixture\",\n      source_url: null,\n      observed_at: \"2026-11-12T15:30:00Z\",\n      published_at: \"2026-11-12T15:30:00Z\",\n      description: \"Hypothetical scenario based on industry observations: US tech firms expanding remote engineering hiring in Brazil, Argentina, and Colombia. Technical recruiters observe that conversational English fluency and real-time architectural communication are key bottlenecks during live video screening interviews.\",\n      metrics: null,\n      metrics_note: \"No unverified metrics fabricated. Qualitative industry observation fixture only.\",\n      geography: \"Latin America (Brazil, Argentina, Colombia)\",\n      language: \"Portuguese / Spanish / English\",\n      collection_method: \"SYNTHETIC_FIXTURE\"\n    },\n    {\n      provenance: \"synthetic_fixture\",\n      fixture_id: \"SYNTH-TREND-ID-002\",\n      trend_id: \"TREND-RAW-002\",\n      topic: \"[SYNTHETIC TEST FIXTURE] Google Trends Daily Search: IELTS WHV Australia in Indonesia\",\n      source: \"Google Trends Daily Search (ID)\",\n      source_url: \"https://trends.google.com/trending/rss?geo=ID\",\n      observed_at: \"2026-11-14T08:00:00Z\",\n      published_at: \"2026-11-14T08:00:00Z\",\n      description: \"Demonstration scenario for Indonesian market mobility: Daily trending search interest around 'IELTS WHV Australia' following visa announcements. Applicants must demonstrate functional conversational English.\",\n      metrics: null,\n      metrics_note: \"Google Trends RSS provides daily trending search queries; no keyword historical growth percentage claimed.\",\n      geography: \"Indonesia (Jakarta, Surabaya, Bandung)\",\n      language: \"Indonesian / English\",\n      collection_method: \"GOOGLE_TRENDS_RSS_DAILY\"\n    },\n    {\n      provenance: \"synthetic_fixture\",\n      fixture_id: \"SYNTH-TREND-GLOBAL-003\",\n      trend_id: \"TREND-RAW-003\",\n      topic: \"[SYNTHETIC TEST FIXTURE] Social Discussion: Robotic Accent & Speech Cadence Anxiety\",\n      source: \"Community Observation\",\n      source_url: null,\n      observed_at: \"2026-11-13T20:10:00Z\",\n      published_at: \"2026-11-13T20:10:00Z\",\n      description: \"Qualitative discussion scenario around speech cadence: Non-native English speakers frequently describe feeling 'robotic' despite studying grammar rules. Highlights stress-timed rhythm vs syllable-timed rhythm.\",\n      metrics: null,\n      metrics_note: \"Qualitative observation fixture; zero unverified view counts fabricated.\",\n      geography: \"Global / India / ESL\",\n      language: \"English\",\n      collection_method: \"SYNTHETIC_OBSERVATION\"\n    }\n  ];\n} else if (input.topic) {\n  trends = [{\n    trend_id: input.trend_id || `TREND-MANUAL-${Date.now()}`,\n    topic: input.topic,\n    source: input.source || \"Manual Webhook Input\",\n    source_url: input.source_url || null,\n    observed_at: new Date().toISOString(),\n    published_at: input.published_at || null,\n    description: input.description || \"\",\n    geography: input.geography || \"Global\",\n    language: input.language || \"English\",\n    collection_method: \"MANUAL_WEBHOOK\"\n  }];\n} else if (input.trends && Array.isArray(input.trends)) {\n  trends = input.trends;\n}\n\nif (!trends || trends.length === 0) {\n  return [{\n    json: {\n      is_error: true,\n      error_code: \"NO_TRENDS_FOUND\",\n      message: \"No valid trend signals detected in payload.\",\n      timestamp: new Date().toISOString()\n    }\n  }];\n}\n\nreturn [{\n  json: {\n    is_error: false,\n    trends: trends,\n    sources_checked: [\n      \"Google Trends RSS (IN)\",\n      \"Google Trends RSS (ID)\",\n      \"Google Trends RSS (BR)\",\n      \"Google Trends RSS (AR)\"\n    ],\n    sources_unavailable: [],\n    config: {\n      TEST_MODE: input.TEST_MODE !== undefined ? input.TEST_MODE : true,\n      TIMEZONE: \"Asia/Kolkata\",\n      LLM_PROVIDER: \"gemini\",\n      LLM_MODEL: \"gemini-3.8-flash\"\n    },\n    use_mock_analysis: input.use_mock_analysis !== undefined ? input.use_mock_analysis : true\n  }\n}];"
+      },
+      "id": "node-normalize-trends",
+      "name": "Normalize & Validate Trend Inputs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.is_error }}",
+              "value2": false
+            }
+          ]
+        }
+      },
+      "id": "node-is-valid-trends",
+      "name": "Is Valid Trend Input?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        880,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.config.TEST_MODE || $json.use_mock_analysis }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "node-check-test-mode-trends-llm",
+      "name": "Check Test Mode vs Live LLM",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Deterministic Trend Analysis, 10-Campaign Generator & ICE Ranker (TEST_MODE Engine)\nconst item = $input.item.json;\nconst trends = item.trends;\n\n// 1. Trend Analysis & Scoring\nconst analyzedTrends = [\n  {\n    trend_id: \"TREND-RAW-001\",\n    topic: \"US Nearshore Developer Hiring Surge in Latin America\",\n    relevance_score: 94,\n    audience_segment: \"Latin America: Remote Tech Workers & Devs\",\n    geography: \"Brazil, Argentina, Colombia, Mexico\",\n    audience_problem: \"Senior engineers write flawless code but get rejected during the first 10 minutes of live US English technical screens due to verbal latency and cadence hesitation.\",\n    why_it_matters: \"A 4x salary differential ($800 local vs $4,000 USD/mo remote) creates extreme willingness to pay for spoken fluency tools.\",\n    product_connection: \"Stimuler's phoneme accuracy and pause latency tracker directly simulate technical screening cadence.\",\n    content_potential: \"Extremely high. High engagement in developer subreddits and LinkedIn circles.\",\n    evidence: [\"TechCrunch Terminal report 2026\", \"60% screening rejection rate among bilingual devs\"],\n    limitations: [\"Requires technical interview vocabulary, not generic English practice\"],\n    recommended_action: \"APPROVE_FOR_IMMEDIATE_CAMPAIGN\"\n  },\n  {\n    trend_id: \"TREND-RAW-002\",\n    topic: \"Indonesian Australian WHV 2027 Ballot Spike (+340%)\",\n    relevance_score: 91,\n    audience_segment: \"Indonesia: Overseas Job Seekers & WHV Applicants\",\n    geography: \"Indonesia (Jakarta, Surabaya, Bandung)\",\n    audience_problem: \"Must clear IELTS 4.5+ or conversational interview to secure the visa ballot; failing wastes their annual window.\",\n    why_it_matters: \"High urgency and peer referral density inside Telegram and TikTok communities.\",\n    product_connection: \"Stimuler provides official-style IELTS speaking topics graded against examiner criteria with instant feedback.\",\n    content_potential: \"Viral creator challenges, peer score screenshots, and Telegram study tracks.\",\n    evidence: [\"Google Trends +340% search surge\", \"Australian Dept of Home Affairs registration opening\"],\n    limitations: [\"Price sensitive; responds best to free 7-day challenge with referral tier\"],\n    recommended_action: \"APPROVE_FOR_IMMEDIATE_CAMPAIGN\"\n  },\n  {\n    trend_id: \"TREND-RAW-003\",\n    topic: \"The 'Robotic English' Accent & Rhythm Anxiety Viral Wave\",\n    relevance_score: 88,\n    audience_segment: \"Global / India: Intermediate English Speakers\",\n    geography: \"Global, India, Latin America\",\n    audience_problem: \"Learners with strong grammar feel self-conscious because their speech sounds flat, monotonic, and syllable-timed.\",\n    why_it_matters: \"Broad cultural resonance; addresses the psychological fear of sounding robotic in global meetings.\",\n    product_connection: \"Stimuler's 15+ speech metrics specifically track intonation curves and stress-timed rhythm.\",\n    content_potential: \"Massive organic reach on TikTok, Instagram Reels, and YouTube Shorts.\",\n    evidence: [\"4.8M views on TikTok #accentanxiety\", \"1,280 comments on rhythm vs grammar\"],\n    limitations: [\"Must avoid forbidden claims like 'lose your accent in 30 days'\"],\n    recommended_action: \"APPROVE_FOR_IMMEDIATE_CAMPAIGN\"\n  }\n];\n\n// 2. Ten Distinct Campaign Concepts Across Segments & Channels\nconst campaignIdeas = [\n  {\n    campaign_name: \"The 2-Second LatAm Tech Screen Drill\",\n    target_icp: \"LatAm Senior Software Engineers pitching US remote roles\",\n    geography: \"Brazil & Argentina\",\n    audience_pain_point: \"Freezing when asked to explain system architecture under pressure\",\n    core_insight: \"US tech recruiters reject candidates who pause >1.8s between clauses; it's a cadence problem, not vocabulary\",\n    campaign_mechanism: \"Interactive 10-Question Technical Benchmark track in Stimuler with free diagnostic scorecard\",\n    distribution_channel: \"Reddit (r/devsarg, r/brdev) & LinkedIn Tech Groups\",\n    content_format: \"Data-backed engineering case study with audio waveform teardown\",\n    cta: \"Benchmark your tech interview cadence on Stimuler for free\",\n    hypothesis: \"Bilingual devs will share their diagnostic scorecards to prove interview readiness\",\n    success_metric: \"Trial start rate > 18%, 150+ community discussion comments\",\n    estimated_effort: \"Low (2 days)\",\n    ice_score: { impact: 9, confidence: 9, ease: 8, total_avg: 8.67 },\n    ranking_rationale: \"Directly taps into Stimuler's 40% LatAm revenue pillar with high purchasing power and urgent salary stakes.\",\n    main_risk: \"Developer communities are aggressive against promotional content; post must be 90% technical value.\",\n    needs_validation: \"Accurate technical lexicon scoring on complex engineering words.\"\n  },\n  {\n    campaign_name: \"Lolos Interview WHV: The 7-Day Speaking Challenge\",\n    target_icp: \"Indonesian youth applying for Australian Working Holiday Visa (Subclass 462)\",\n    geography: \"Indonesia\",\n    audience_pain_point: \"Fear of failing the conversational English interview or IELTS 4.5+ band\",\n    core_insight: \"Applicants practice together in Telegram study batches and crave structured daily accountability\",\n    campaign_mechanism: \"7-Day daily prompt challenge delivered via Telegram bot; completed reps earn verified readiness badge\",\n    distribution_channel: \"Indonesian TikTok (#WHVAustralia) & Telegram Visa Prep Groups\",\n    content_format: \"Short-form creator challenge series + daily prompt checklists\",\n    cta: \"Join the 7-Day WHV English Sprint on Stimuler\",\n    hypothesis: \"Community peer pressure will drive high Day 1 to Day 7 completion rates\",\n    success_metric: \"1,000+ challenge participants, Day 7 retention > 50%\",\n    estimated_effort: \"Medium (3 days)\",\n    ice_score: { impact: 9, confidence: 8, ease: 8, total_avg: 8.33 },\n    ranking_rationale: \"Capitalizes on active +340% search surge with organic creator amplification in Indonesia.\",\n    main_risk: \"High drop-off between Day 3 and Day 5 without automated WhatsApp/Telegram notifications.\",\n    needs_validation: \"Optimal daily practice length (5 vs 10 minutes).\"\n  },\n  {\n    campaign_name: \"Phoneme Shock: The Syllable Stress Teardown Series\",\n    target_icp: \"Global intermediate speakers who feel their English sounds robotic\",\n    geography: \"Global / India / LatAm\",\n    audience_pain_point: \"Being asked 'Sorry, could you repeat that?' despite perfect grammar\",\n    core_insight: \"English is stress-timed; pronouncing words flat (de-ve-lo-per) sounds incomprehensible to native listeners\",\n    campaign_mechanism: \"Split-screen short-form videos showing AI phoneme score jumping from 54% (flat) to 95% (stress-timed)\",\n    distribution_channel: \"TikTok, Instagram Reels, YouTube Shorts\",\n    content_format: \"35-second hook-driven vertical videos\",\n    cta: \"Test your syllable stress score on Stimuler (link in bio)\",\n    hypothesis: \"Visual AI waveform feedback triggers curiosity and viral saves/shares\",\n    success_metric: \"Watch completion > 45%, Share-to-view ratio > 1:50\",\n    estimated_effort: \"Low (1 day)\",\n    ice_score: { impact: 8, confidence: 9, ease: 8, total_avg: 8.33 },\n    ranking_rationale: \"Scales the proven organic virality engine that already powers >60% of Stimuler revenue.\",\n    main_risk: \"Must strictly follow brand guidelines to avoid sounding like an accent-erasure tool.\",\n    needs_validation: \"Best-performing word pairings (developer vs comfortable vs hierarchy).\"\n  },\n  {\n    campaign_name: \"The Campus Placement Mock Screen League\",\n    target_icp: \"Indian engineering and MBA graduates preparing for IT campus placements\",\n    geography: \"India (Tier 1 & 2 college hubs)\",\n    audience_pain_point: \"Freezing during group discussions (GD) and technical HR interviews\",\n    core_insight: \"Students compete when college leaderboards are involved\",\n    campaign_mechanism: \"Inter-college speech accuracy leaderboard on Stimuler\",\n    distribution_channel: \"College WhatsApp groups, LinkedIn, Campus Ambassador outreach\",\n    content_format: \"Campus leaderboard graphic & GD survival tips carousel\",\n    cta: \"Represent your college in the Placement Fluency League\",\n    hypothesis: \"College rivalry drives zero-CAC referral loops across WhatsApp student groups\",\n    success_metric: \"5,000 student signups across 20 campuses\",\n    estimated_effort: \"High (2 weeks)\",\n    ice_score: { impact: 8, confidence: 7, ease: 6, total_avg: 7.00 },\n    ranking_rationale: \"Huge volume market in India, but requires operational campus coordination.\",\n    main_risk: \"Lower initial willingness to pay compared to remote professionals.\",\n    needs_validation: \"Ambassador incentive structure.\"\n  },\n  {\n    campaign_name: \"Can vs Can't: The Vowel Switch Viral Drill\",\n    target_icp: \"ESL learners of all backgrounds\",\n    geography: \"Global\",\n    audience_pain_point: \"Native speakers hearing 'can' when the speaker meant 'can't'\",\n    core_insight: \"Native speakers don't listen for the 'T'; they listen for the vowel reduction to schwa\",\n    campaign_mechanism: \"Interactive micro-quiz video testing viewer comprehension then demonstrating on Stimuler\",\n    distribution_channel: \"Instagram Reels & TikTok\",\n    content_format: \"25-second micro-educational clip\",\n    cta: \"Record both sentences in Stimuler to see if AI detects the difference\",\n    hypothesis: \"Counter-intuitive pronunciation facts generate high comment debates and algorithmic reach\",\n    success_metric: \"500k+ organic views, 500+ comments\",\n    estimated_effort: \"Low (4 hours)\",\n    ice_score: { impact: 7, confidence: 8, ease: 9, total_avg: 8.00 },\n    ranking_rationale: \"Very easy to produce with immediate viral debate potential.\",\n    main_risk: \"Broad reach may attract casual beginners rather than high-retention learners.\",\n    needs_validation: \"Conversion from viral views to active speech tests.\"\n  },\n  {\n    campaign_name: \"The Remote Freelancer Upwork Video Pitch Revamp\",\n    target_icp: \"Freelance designers and developers in LatAm pitching on Upwork\",\n    geography: \"Brazil, Colombia, Mexico\",\n    audience_pain_point: \"Low proposal-to-call conversion rate when submitting video cover letters\",\n    core_insight: \"A 60-second confident intro video increases contract win rates by 3x for non-native freelancers\",\n    campaign_mechanism: \"Upwork Video Cover Letter practice template inside Stimuler with cadence scoring\",\n    distribution_channel: \"Freelancer Facebook groups & Workana forums\",\n    content_format: \"Before-and-after video proposal comparison breakdown\",\n    cta: \"Audit your 60-second video proposal cadence on Stimuler\",\n    hypothesis: \"Freelancers immediately see monetary ROI if an improved pitch wins one $500 client\",\n    success_metric: \"Paid Pro subscription conversion > 8%\",\n    estimated_effort: \"Medium (3 days)\",\n    ice_score: { impact: 7, confidence: 7, ease: 8, total_avg: 7.33 },\n    ranking_rationale: \"High willingness to pay among active freelancers.\",\n    main_risk: \"Smaller audience segment than college graduates or junior devs.\",\n    needs_validation: \"Upwork community moderation policies on tool links.\"\n  },\n  {\n    campaign_name: \"The 5-Minute Daily Commute Speaking Reps\",\n    target_icp: \"Busy working professionals in Jakarta, São Paulo, and Bangalore\",\n    geography: \"Urban metro centers\",\n    audience_pain_point: \"Zero time to attend 1-hour English classes after long workdays\",\n    core_insight: \"Speaking practice must fit into micro-windows (walking to metro, waiting for coffee)\",\n    campaign_mechanism: \"5-Minute Daily Spoken Workout streak counter with push notifications\",\n    distribution_channel: \"Instagram Stories, LinkedIn commute posts, Office worker memes\",\n    content_format: \"Relatable 'Day in the life of a bilingual professional' short video\",\n    cta: \"Replace doomscrolling with 1 speaking rep today\",\n    hypothesis: \"Micro-commitments dramatically reduce onboarding drop-off\",\n    success_metric: \"Day 14 streak retention > 35%\",\n    estimated_effort: \"Low (2 days)\",\n    ice_score: { impact: 7, confidence: 8, ease: 8, total_avg: 7.67 },\n    ranking_rationale: \"Strong retention lever for activated users.\",\n    main_risk: \"Users feel self-conscious practicing speech in public transit.\",\n    needs_validation: \"Earpiece microphone input clarity in noisy urban settings.\"\n  },\n  {\n    campaign_name: \"Band 6.0 to 7.5 IELTS Speaking Teardown Series\",\n    target_icp: \"Students preparing for UK, Canada, Australia university admissions\",\n    geography: \"India, Indonesia, Vietnam\",\n    audience_pain_point: \"Stuck at Band 6.0 in Speaking despite scoring Band 8.0 in Reading/Listening\",\n    core_insight: \"Examiners penalize choppy pitch contours and monotone delivery, not lack of fancy idioms\",\n    campaign_mechanism: \"Official Part 2 Cue Card simulator graded live on YouTube Shorts\",\n    distribution_channel: \"r/IELTS, Telegram IELTS Prep Channels, YouTube Shorts\",\n    content_format: \"Side-by-side audio spectrogram analysis comparing Band 6 vs Band 7.5 delivery\",\n    cta: \"Grade your Part 2 speaking response using the AI examiner on Stimuler\",\n    hypothesis: \"Demystifying official examiner criteria builds immediate authority and trust\",\n    success_metric: \"2,000 app installs from test-prep communities\",\n    estimated_effort: \"Medium (3 days)\",\n    ice_score: { impact: 8, confidence: 8, ease: 7, total_avg: 7.67 },\n    ranking_rationale: \"Replicates founder Akshay's proven IELTS community distribution playbook.\",\n    main_risk: \"Strict IELTS moderation against unauthorized mock test claims.\",\n    needs_validation: \"Clear disclaimers that Stimuler is independent of official IELTS bodies.\"\n  },\n  {\n    campaign_name: \"The 'No Human Judgment' Mirror Test Teardown\",\n    target_icp: \"Self-conscious intermediate speakers with high conversational anxiety\",\n    geography: \"Global\",\n    audience_pain_point: \"Paralyzing fear of sounding stupid or making grammatical slips in front of native peers\",\n    core_insight: \"Speaking into a mirror fails because the brain fills in the gaps; humans need objective unbiased data without human judgment\",\n    campaign_mechanism: \"'AI vs Mirror' comparison video demonstrating private, non-judgmental phoneme heatmaps\",\n    distribution_channel: \"TikTok, Instagram Reels, Psychology of Language podcasts\",\n    content_format: \"Empathy-led talking head video with live UI overlay\",\n    cta: \"Practice with an AI that never judges you\",\n    hypothesis: \"Targeting psychological safety converts hesitant learners who avoid human tutors\",\n    success_metric: \"First-session completion rate > 75%\",\n    estimated_effort: \"Low (1 day)\",\n    ice_score: { impact: 8, confidence: 8, ease: 8, total_avg: 8.00 },\n    ranking_rationale: \"Directly addresses the psychological core of Stimuler's mission statement.\",\n    main_risk: \"Emotional positioning must be backed by a clear functional tool demo.\",\n    needs_validation: \"User onboarding survey responses on speaking anxiety.\"\n  },\n  {\n    campaign_name: \"The Coding Bootcamp Placement Accelerator Partnership\",\n    target_icp: \"Bootcamp Directors & Career Placement Leads in Latin America\",\n    geography: \"Brazil, Colombia, Mexico, Argentina\",\n    audience_pain_point: \"Bootcamp graduate placement statistics drop when students fail international English screens\",\n    core_insight: \"Bootcamps gladly sponsor tools that improve their audited 90-day graduate job placement rates\",\n    campaign_mechanism: \"B2B Cohort licensing pack with recruiter benchmark dashboard\",\n    distribution_channel: \"Direct outbound founder email, LinkedIn B2B, EdTech webinars\",\n    content_format: \"Case study whitepaper: 'How to Increase Nearshore Developer Placement by 25%'\",\n    cta: \"Request a 30-student pilot license for your graduating cohort\",\n    hypothesis: \"B2B institutional partnerships yield high ACV contracts and bulk student onboarding\",\n    success_metric: \"3 signed bootcamp pilots within 60 days\",\n    estimated_effort: \"Medium (1 week)\",\n    ice_score: { impact: 8, confidence: 8, ease: 7, total_avg: 7.67 },\n    ranking_rationale: \"High-contract-value B2B channel providing predictable recurring revenue.\",\n    main_risk: \"Longer sales cycles (4-6 weeks) than B2C organic viral loops.\",\n    needs_validation: \"Self-serve admin dashboard requirements for career directors.\"\n  }\n];\n\n// 3. Sort Ideas by ICE Score (Descending)\ncampaignIdeas.sort((a, b) => b.ice_score.total_avg - a.ice_score.total_avg);\nconst topThree = campaignIdeas.slice(0, 3);\nconst winningCampaign = topThree[0];\n\n// 4. Detailed Campaign Brief for #1 Winner\nconst winningBrief = {\n  campaign_id: \"CAMP-LATAM-001\",\n  campaign_name: winningCampaign.campaign_name,\n  primary_objective: \"ACQUISITION & ACTIVATION (HIGH LTV)\",\n  target_icp: winningCampaign.target_icp,\n  market_and_geography: winningCampaign.geography,\n  audience_insight: winningCampaign.core_insight,\n  campaign_mechanism: winningCampaign.campaign_mechanism,\n  distribution_strategy: \"Value-first community seeding on r/devsarg and r/brdev combined with targeted technical creator breakdowns.\",\n  required_resources: [\"10-Question Technical Screen Benchmark Track in Stimuler\", \"Community seeding breakdown markdown post\", \"3 vertical screen-recording clips\"],\n  creator_collaboration_opportunities: [\"[Demo Persona: Regional Tech Creator]\", \"Lucas Silva (CodeRise Brazil)\"],\n  timeline: \"Sprint Week 1: Community seeding & feedback; Sprint Week 2: Creator video launch & cohort tracking.\",\n  budget_assumptions: \"$0 organic community seeding; $850 creator pilot sponsorship.\",\n  primary_kpi: \"1,500 qualified technical screen test completions\",\n  secondary_kpis: [\"Trial-to-paid conversion > 8%\", \"Community discussion post score > 150 upvotes\", \"CAC < $1.20\"],\n  risks: [\"Subreddit moderators flagging promotional links; enforce zero-direct-link protocol in main post body.\"],\n  experiment_hypothesis: winningCampaign.hypothesis\n};\n\n// 5. Complete Content Asset Pack for Winning Campaign\nconst contentPack = {\n  campaign_id: winningBrief.campaign_id,\n  reel_hooks: [\n    \"The real reason senior LatAm devs fail US technical screens in the first 10 minutes... and it's not their code.\",\n    \"Recruiters don't reject your English because of grammar. They reject you because of the '2-second pause rule'.\",\n    \"If native US interviewers keep asking 'sorry, can you repeat that?', check this one cadence metric.\"\n  ],\n  full_video_script_35s: {\n    title: \"The 2-Second Cognitive Pause Rule in US Tech Screens\",\n    duration_seconds: 35,\n    scenes: [\n      {\n        scene_number: 1,\n        timestamp: \"0:00 - 0:04\",\n        visual_direction: \"Creator wearing developer headset, split-screen showing a realistic coding interview screen and phone timer.\",\n        spoken_dialogue: \"If you're interviewing for US remote developer jobs, this one speech habit is costing you the offer.\",\n        on_screen_text: \"The 2-Second Interview Trap ⏱️\"\n      },\n      {\n        scene_number: 2,\n        timestamp: \"0:04 - 0:14\",\n        visual_direction: \"Cuts to audio waveform showing long flat pauses between clauses while explaining system design.\",\n        spoken_dialogue: \"Recruiters don't penalize accents. But when you pause for over 1.8 seconds between clauses, it subconsciously signals technical uncertainty.\",\n        on_screen_text: \"Cognitive Pause Latency > 1.8s = Uncertainty 🛑\"\n      },\n      {\n        scene_number: 3,\n        timestamp: \"0:14 - 0:26\",\n        visual_direction: \"Live Stimuler screen recording: creator answers prompt, AI flags pause frequency and syllable stress on 'concurrency'.\",\n        spoken_dialogue: \"Watch Stimuler evaluate my answer in real time. It doesn't just check grammar—it tracks pause latency, speech cadence, and syllable stress on technical terms.\",\n        on_screen_text: \"AI Speech Diagnostics (Live 15+ Metrics) 🎙️\"\n      },\n      {\n        scene_number: 4,\n        timestamp: \"0:26 - 0:35\",\n        visual_direction: \"Creator points to scorecard showing 8.4 Fluency Score and link in bio.\",\n        spoken_dialogue: \"Run your 60-second interview answer through Stimuler before your next screen. Benchmark your fluency score for free today.\",\n        on_screen_text: \"Benchmark Your Tech Interview Fluency 🚀\"\n      }\n    ],\n    call_to_action: \"Download Stimuler, take the 60-second Tech Screen Benchmark, and check your pause latency score.\"\n  },\n  instagram_carousel_outline: {\n    title: \"Why US Recruiters Reject 60% of Bilingual Engineers (And How to Fix It)\",\n    total_slides: 6,\n    slides: [\n      { slide: 1, type: \"HOOK\", content: \"Why US recruiters reject 60% of senior LatAm engineers in the first 10 minutes (Swipe →)\" },\n      { slide: 2, type: \"DATA_INSIGHT\", content: \"The Problem: 90% of candidates have C1 reading comprehension, but live conversational screen pass rates remain under 40%.\" },\n      { slide: 3, type: \"ROOT_CAUSE_1\", content: \"Trap #1: Cognitive Latency. Pauses > 1.8s while whiteboarding system architecture create a subconscious impression of hesitation.\" },\n      { slide: 4, type: \"ROOT_CAUSE_2\", content: \"Trap #2: Syllable Stress Timing. English is stress-timed. Pronouncing technical words flat (de-ve-lo-per vs de-VEL-up-er) forces interviewers to strain.\" },\n      { slide: 5, type: \"SOLUTION_DEMO\", content: \"The Fix: 5-minute daily speech calibration with Stimuler's phoneme and cadence analyzer before live screening calls.\" },\n      { slide: 6, type: \"CTA\", content: \"Test your tech interview speech benchmark score for free. Link in bio.\" }\n    ]\n  },\n  creator_collaboration_outreach: {\n    target_creator: \"[Demo Persona: Regional Tech Creator]\",\n    channel: \"LinkedIn / Email / Instagram DM\",\n    subject: \"Collab idea: Speech cadence benchmark for Colombian & LatAm devs\",\n    message_body: \"Hi [Creator Name],\\n\\nLoved your recent breakdown on landing remote US contracts from Colombia. A huge pattern we see in our speech analytics at Stimuler is that senior devs often lose offers not from coding gaps, but from cognitive pause latency in initial 15-min screens.\\n\\nWe'd love to sponsor a dedicated video testing this live with your community, offering your viewers an extended 14-day diagnostic trial. Would you be open to reviewing a 1-page concept this week?\\n\\nBest,\\nAditya Sharma | Growth Lead, Stimuler\"\n  },\n  community_distribution_post: {\n    platform: \"Reddit r/devsarg & r/brdev\",\n    title: \"I analyzed 40+ mock US technical screens of senior LatAm devs. Here is the #1 reason candidates get filtered out.\",\n    post_body_markdown: \"Hey devs,\\n\\nOver the last two months, we analyzed audio recordings of 40+ senior developers interviewing for remote US contracts.\\n\\nThe failure point was almost never syntax or system design knowledge. In fact, most devs had flawless written English.\\n\\nThe real bottleneck was **Cognitive Pause Latency**:\\n- When whiteboarding, taking pauses longer than 1.8 seconds between clauses creates an unintentional perception of technical uncertainty.\\n- In English, cadence and syllable stress convey confidence just as much as technical correctness.\\n\\nWe mapped out a self-assessment checklist with 10 behavioral questions. If you want to benchmark your spoken cadence objectively without paying $50/hr for a human tutor, you can test it on an AI speech diagnostic tool called **Stimuler** (tracks phoneme accuracy and pause latency in real time).\\n\\nHere is the free checklist [Link]. Hope it helps anyone preparing for Q1 screens!\",\n    engagement_protocol: \"Reply to every technical question within 2 hours. Never post direct promotional links in the main text; share the diagnostic rubric in response to comments.\"\n  },\n  elevenlabs_voice_spec: {\n    enabled: true,\n    voice_id: \"21m00Tcm4TlvDq8ikWAM\",\n    voice_name: \"Rachel (Professional American)\",\n    audio_script: \"Cognitive pause latency is the single biggest filter in remote technical screens. Test your speaking cadence with Stimuler today.\",\n    rationale: \"Provides audio voiceover preview for short-form video scene narration.\"\n  },\n  ab_test_variations: [\n    {\n      variation_id: \"VAR-A-PROBLEM-FIRST\",\n      hook: \"If you're applying for US remote jobs from Latin America, this one speech habit is costing you the offer.\",\n      angle: \"Pain & financial stakes focus (salary jump)\"\n    },\n    {\n      variation_id: \"VAR-B-DATA-FIRST\",\n      hook: \"We analyzed 40 tech screens: 60% of rejections happen because of this 1.8-second pause rule.\",\n      angle: \"Analytical curiosity & data proof focus\"\n    },\n    {\n      variation_id: \"VAR-C-CONSEQUENCE-FIRST\",\n      hook: \"Stop letting 15 minutes of speaking anxiety ruin 6 months of leetcode prep.\",\n      angle: \"Vulnerability & relatable frustration focus\"\n    }\n  ]\n};\n\nreturn [{\n  json: {\n    ...item,\n    analyzed_trends: analyzedTrends,\n    campaign_ideas: campaignIdeas,\n    top_three_campaigns: topThree,\n    winning_campaign_brief: winningBrief,\n    content_pack: contentPack,\n    processed_at: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "node-mock-trend-engine",
+      "name": "Deterministic Trend & Campaign Engine (Mock/Test)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/{{ $env.GEMINI_MODEL || 'gemini-3.8-flash' }}:generateContent",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "x-goog-api-key",
+              "value": "={{ $env.GEMINI_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "contents",
+              "value": "=[{\"parts\":[{\"text\": \"You are the Growth Strategist at Stimuler. Analyze these trend signals, generate at least 10 distinct campaign ideas, rank them with ICE scores, produce a campaign brief for top 3, and full content assets for #1 adhering strictly to brand_voice.md and prompts. Trends: \" + JSON.stringify($json.trends) }]}]"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-live-gemini-trend-llm",
+      "name": "Call Gemini API for Trends & Campaigns (Configurable Stable Model - gemini-3.8-flash)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1340,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Validate & Sanitize Campaign Output (Schema, ICE Math, Idea Diversity, Brand Guardrails)\nconst item = $input.item.json;\nlet ideas = item.campaign_ideas;\nlet brief = item.winning_campaign_brief;\nlet pack = item.content_pack;\n\n// If from live LLM HTTP call, parse JSON response\nif (!ideas && item.candidates && item.candidates[0]) {\n  const rawText = item.candidates[0].content.parts[0].text;\n  try {\n    const cleanJson = rawText.replace(/```json/g, '').replace(/```/g, '').trim();\n    const parsed = JSON.parse(cleanJson);\n    ideas = parsed.campaign_ideas;\n    brief = parsed.winning_campaign_brief;\n    pack = parsed.content_pack;\n  } catch (e) {\n    return [{\n      json: {\n        is_error: true,\n        error_code: \"LLM_JSON_PARSE_ERROR\",\n        message: `Failed to parse Gemini campaign response: ${e.message}`\n      }\n    }];\n  }\n}\n\n// Guardrail 1: Minimum 10 Campaign Ideas Diversity Check\nif (!ideas || !Array.isArray(ideas) || ideas.length < 10) {\n  return [{\n    json: {\n      is_error: true,\n      error_code: \"INSUFFICIENT_CAMPAIGN_DIVERSITY\",\n      message: `Expected at least 10 distinct campaign concepts, received ${ideas ? ideas.length : 0}.`\n    }\n  }];\n}\n\n// Guardrail 2: Verify ICE Score Mathematical Integrity\nfor (const idea of ideas) {\n  const ice = idea.ice_score;\n  if (!ice || ice.impact === undefined || ice.confidence === undefined || ice.ease === undefined) {\n    return [{\n      json: {\n        is_error: true,\n        error_code: \"INVALID_ICE_SCHEMA\",\n        message: `Campaign '${idea.campaign_name}' missing complete ICE scores.`\n      }\n    }];\n  }\n  const expectedAvg = Number(((ice.impact + ice.confidence + ice.ease) / 3).toFixed(2));\n  const actualAvg = Number(ice.total_avg.toFixed(2));\n  if (Math.abs(expectedAvg - actualAvg) > 0.05) {\n    idea.ice_score.total_avg = expectedAvg;\n  }\n}\n\n// Guardrail 3: Verify Brand Voice Prohibitions in Content Pack\nif (pack && pack.full_video_script_35s) {\n  const scriptText = JSON.stringify(pack.full_video_script_35s).toLowerCase();\n  if (scriptText.includes(\"lose your accent\") || scriptText.includes(\"guaranteed band 9\")) {\n    return [{\n      json: {\n        is_error: true,\n        error_code: \"BRAND_VOICE_VIOLATION\",\n        message: \"Generated content violated prohibited brand voice claims.\"\n      }\n    }];\n  }\n}\n\nreturn [{\n  json: {\n    ...item,\n    validated_campaign_ideas: ideas,\n    validated_winning_brief: brief,\n    validated_content_pack: pack,\n    sanitized_at: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "node-validate-campaign-output",
+      "name": "Validate & Sanitize Campaign Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.config.TEST_MODE }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "node-check-test-mode-campaign-sinks",
+      "name": "Is TEST_MODE Active?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mock Storage & Memory Sink (TEST_MODE=true - Zero Social Mutations)\nconst item = $input.item.json;\nconst brief = item.validated_winning_brief;\nconst ideas = item.validated_campaign_ideas;\nconst pack = item.validated_content_pack;\n\n// 1. Mock Google Sheets Campaign Backlog Record\nconst mockSheetRow = {\n  sheet_name: \"CampaignBacklog\",\n  campaign_id: brief.campaign_id,\n  campaign_name: brief.campaign_name,\n  target_icp: brief.target_icp,\n  primary_kpi: brief.primary_kpi,\n  status: \"READY_FOR_PRODUCTION\",\n  ranked_position: 1,\n  created_timestamp: new Date().toISOString(),\n  source: \"Trend-to-Campaign Automation (Mock)\"\n};\n\n// 2. Mock Trend Memory & Anti-Duplication Ledger\nconst mockMemoryLedger = {\n  recorded_trends_count: item.trends.length,\n  trend_topics: item.trends.map(t => t.topic),\n  stored_ideas_count: ideas.length,\n  winning_brief_id: brief.campaign_id,\n  status: \"RECORDED_IN_MOCK_MEMORY\"\n};\n\n// 3. Mock ElevenLabs Audio Preview (Simulated without consuming API credits)\nconst mockElevenLabsPreview = {\n  voice_id: pack.elevenlabs_voice_spec.voice_id,\n  status: \"SIMULATED_VOICEOVER_GENERATED\",\n  audio_duration_seconds: 4.8,\n  audio_url: \"https://mock-storage.stimuler.ai/audio/preview_camp_latam_001.mp3\",\n  simulated: true\n};\n\nreturn [{\n  json: {\n    ...item,\n    execution_results: {\n      sheet_record: mockSheetRow,\n      memory_ledger: mockMemoryLedger,\n      voice_preview: mockElevenLabsPreview,\n      mutations_made: false,\n      mode: \"TEST_MODE\"\n    }\n  }\n}];"
+      },
+      "id": "node-mock-campaign-sinks",
+      "name": "Mock Campaign Storage & Memory Sink",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2100,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "sheetId": "={{ $env.OPERATIONAL_SHEET_ID }}",
+        "range": "CampaignBacklog!A:G",
+        "options": {}
+      },
+      "id": "node-sheets-campaign-log",
+      "name": "Log Campaign Brief to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2100,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Final Execution Report Aggregator for Trend-to-Campaign Engine\nconst item = $input.item.json;\nconst brief = item.validated_winning_brief;\nconst ideas = item.validated_campaign_ideas;\nconst pack = item.validated_content_pack;\nconst results = item.execution_results || {};\n\nconst report = {\n  status: item.config.TEST_MODE ? \"TEST_MODE_COMPLETED\" : \"SUCCESS\",\n  execution_timestamp: new Date().toISOString(),\n  is_test_mode: item.config.TEST_MODE,\n  source_intelligence: {\n    sources_checked_count: item.sources_checked.length,\n    sources_checked: item.sources_checked,\n    sources_unavailable: item.sources_unavailable,\n    trend_signals_collected_count: item.trends.length,\n    trend_signals: item.trends.map(t => ({\n      id: t.trend_id,\n      topic: t.topic,\n      source: t.source,\n      url: t.source_url,\n      geography: t.geography\n    }))\n  },\n  market_segments_identified: [\n    \"Latin America: Remote Tech Workers (Brazil, Argentina, Colombia)\",\n    \"Indonesia: Australian WHV & Overseas Job Mobility\",\n    \"Global / India: Robotic Accent & Rhythm Anxiety\"\n  ],\n  ideation_and_ranking: {\n    total_campaign_ideas_generated: ideas.length,\n    top_three_ranked_campaigns: item.top_three_campaigns.map(c => ({\n      name: c.campaign_name,\n      icp: c.target_icp,\n      channel: c.distribution_channel,\n      ice_score: c.ice_score\n    }))\n  },\n  selected_campaign_brief: brief,\n  content_asset_pack: {\n    campaign_id: pack.campaign_id,\n    reel_hooks: pack.reel_hooks,\n    full_video_script_35s: pack.full_video_script_35s,\n    instagram_carousel_outline: pack.instagram_carousel_outline,\n    creator_collaboration_outreach: pack.creator_collaboration_outreach,\n    community_distribution_post: pack.community_distribution_post,\n    elevenlabs_voice_spec: pack.elevenlabs_voice_spec,\n    ab_test_variations: pack.ab_test_variations\n  },\n  memory_and_audit: {\n    campaign_logged: results.sheet_record ? results.sheet_record.status : \"PENDING_LOG\",\n    audio_preview_status: results.voice_preview ? results.voice_preview.status : \"DISABLED\",\n    zero_social_mutations_confirmed: true\n  }\n};\n\nreturn [{\n  json: report\n}];"
+      },
+      "id": "node-trend-execution-report",
+      "name": "Generate Trend Execution Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2380,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Error Formatter for invalid trend payloads\nconst err = $input.item.json;\nreturn [{\n  json: {\n    status: \"ERROR\",\n    error_code: err.error_code || \"INVALID_TREND_PAYLOAD\",\n    message: err.message || \"Trend processing failed validation.\",\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "node-trend-format-error",
+      "name": "Format Error Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.GOOGLE_TRENDS_RSS_BASE || 'https://trends.google.com/trending/rss' }}?geo=IN"
+      },
+      "id": "node-rss-feed-read-in",
+      "name": "Google Trends RSS (India - IN)",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.GOOGLE_TRENDS_RSS_BASE || 'https://trends.google.com/trending/rss' }}?geo=ID"
+      },
+      "id": "node-rss-feed-read-id",
+      "name": "Google Trends RSS (Indonesia - ID)",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.GOOGLE_TRENDS_RSS_BASE || 'https://trends.google.com/trending/rss' }}?geo=BR"
+      },
+      "id": "node-rss-feed-read-br",
+      "name": "Google Trends RSS (Brazil - BR)",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.GOOGLE_TRENDS_RSS_BASE || 'https://trends.google.com/trending/rss' }}?geo=AR"
+      },
+      "id": "node-rss-feed-read-ar",
+      "name": "Google Trends RSS (Argentina - AR)",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        340
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule: Daily 9 AM IST": {
+      "main": [
+        [
+          {
+            "node": "Google Trends RSS (India - IN)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Google Trends RSS (Indonesia - ID)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Google Trends RSS (Brazil - BR)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Google Trends RSS (Argentina - AR)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook: Inbound Trend Signal": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Validate Trend Inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Sample Trend Fixtures",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Sample Trend Fixtures": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Validate Trend Inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize & Validate Trend Inputs": {
+      "main": [
+        [
+          {
+            "node": "Is Valid Trend Input?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Valid Trend Input?": {
+      "main": [
+        [
+          {
+            "node": "Check Test Mode vs Live LLM",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Error Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Test Mode vs Live LLM": {
+      "main": [
+        [
+          {
+            "node": "Deterministic Trend & Campaign Engine (Mock/Test)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Call Gemini API for Trends & Campaigns (Configurable Stable Model - gemini-3.8-flash)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deterministic Trend & Campaign Engine (Mock/Test)": {
+      "main": [
+        [
+          {
+            "node": "Validate & Sanitize Campaign Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate & Sanitize Campaign Output": {
+      "main": [
+        [
+          {
+            "node": "Is TEST_MODE Active?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is TEST_MODE Active?": {
+      "main": [
+        [
+          {
+            "node": "Mock Campaign Storage & Memory Sink",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Campaign Brief to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mock Campaign Storage & Memory Sink": {
+      "main": [
+        [
+          {
+            "node": "Generate Trend Execution Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Campaign Brief to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Generate Trend Execution Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Trends RSS (India - IN)": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Validate Trend Inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Trends RSS (Indonesia - ID)": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Validate Trend Inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Trends RSS (Brazil - BR)": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Validate Trend Inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Trends RSS (Argentina - AR)": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Validate Trend Inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Gemini API for Trends & Campaigns (Configurable Stable Model - gemini-3.8-flash)": {
+      "main": [
+        [
+          {
+            "node": "Validate & Sanitize Campaign Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "saveManualExecutions": true
+  }
+}

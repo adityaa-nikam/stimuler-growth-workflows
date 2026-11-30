@@ -1,0 +1,100 @@
+# Stimuler Growth Automation Settings & Environment Template
+# Copy this file to .env or configure these variables inside n8n workflow settings.
+
+# ==============================================================================
+# 1. CORE RUNTIME & ENVIRONMENT
+# ==============================================================================
+# When TEST_MODE is true, external side-effects (sending actual emails, creating
+# live calendar invites, writing to production CRM) are intercepted and logged to mock sinks.
+TEST_MODE=true
+
+# System timezone for all timestamp parsing, cron triggers, and calendar scheduling
+TIMEZONE=Asia/Kolkata
+
+# Log level for execution traces (debug | info | warn | error)
+LOG_LEVEL=info
+
+# ==============================================================================
+# 2. LLM CONFIGURATION (GEMINI & GROQ ONLY - NO CLAUDE)
+# ==============================================================================
+# Primary LLM provider to use for extraction, analysis, and drafting ('gemini' or 'groq')
+LLM_PROVIDER=gemini
+
+# Google Gemini Configuration
+# NOTE: gemini-2.0-flash and gemini-1.5-flash are shut down. Use official supported stable model: gemini-3.8-flash
+GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_MODEL=gemini-3.8-flash
+
+# Groq Configuration (Ultra-fast alternative / fallback)
+GROQ_API_KEY=your_groq_api_key_here
+GROQ_MODEL=qwen/qwen3.8-27b
+
+# LLM Fallback: automatically retry with secondary provider on 429/500 errors
+ENABLE_LLM_FALLBACK=true
+
+# ==============================================================================
+# 3. HUMAN-IN-THE-LOOP & APPROVAL GATES
+# ==============================================================================
+# Mandates human approval before any outbound email is dispatched or marked ready
+REQUIRE_HUMAN_APPROVAL_EMAIL=true
+
+# Mandates human approval before calendar invites are confirmed to external attendees
+REQUIRE_HUMAN_APPROVAL_CALENDAR=false
+
+# Method of approval notification: 'gmail_draft' | 'slack_webhook' | 'n8n_form'
+APPROVAL_CHANNEL=gmail_draft
+
+# Notification recipient for approval requests
+OPERATOR_EMAIL=growth.intern@stimuler.ai
+
+# ==============================================================================
+# 4. INTEGRATIONS: GOOGLE WORKSPACE (GMAIL, CALENDAR, SHEETS)
+# ==============================================================================
+# Used by n8n Google OAuth2 Credentials or Service Account
+GOOGLE_CLIENT_ID=your_google_oauth_client_id_here
+GOOGLE_CLIENT_SECRET=your_google_oauth_client_secret_here
+
+# Operational Google Sheet ID for logging tasks, campaigns, and email records
+OPERATIONAL_SHEET_ID=your_google_sheet_id_here
+
+# Default Calendar ID ('primary' or a specific calendar address)
+CALENDAR_ID=primary
+
+# ==============================================================================
+# 5. INTEGRATIONS: MEETING INTELLIGENCE (FIREFLIES & WEBHOOKS)
+# ==============================================================================
+# Fireflies.ai API Key for fetching audio transcripts and automated summaries
+FIREFLIES_API_KEY=your_fireflies_api_key_here
+
+# Webhook endpoint URL on n8n where Fireflies pushes completed meeting payloads
+N8N_FIREFLIES_WEBHOOK_PATH=/webhook/meeting-transcript
+
+# Secret token to verify Fireflies webhook signature (prevent unauthorized posts)
+FIREFLIES_WEBHOOK_SECRET=your_fireflies_webhook_secret_here
+
+# ==============================================================================
+# 6. INTEGRATIONS: TREND & PUBLIC DATA SOURCES
+# ==============================================================================
+# Google Trends Verified RSS Feed base URL (Official Trending Now RSS endpoint)
+# Verified working endpoints: https://trends.google.com/trending/rss?geo=IN (or ID, BR, AR, US)
+GOOGLE_TRENDS_RSS_BASE=https://trends.google.com/trending/rss
+
+# RapidAPI or Serper/SerpAPI Key for programmatic search/trends (Optional fallback)
+SERP_API_KEY=your_optional_serp_api_key_here
+
+# Reddit & Tech Forum Public RSS Feeds (Comma-separated)
+REDDIT_TECH_RSS="https://www.reddit.com/r/devsarg/.rss,https://www.reddit.com/r/brdev/.rss,https://www.reddit.com/r/IELTS/.rss"
+
+# ==============================================================================
+# 7. VOICE GENERATION (ELEVENLABS - OPTIONAL VALUE-ADD)
+# ==============================================================================
+# Only used where synthetic audio preview adds measurable campaign value
+ELEVENLABS_API_KEY=your_optional_elevenlabs_api_key_here
+ELEVENLABS_DEFAULT_VOICE_ID=21m00Tcm4TlvDq8ikWAM # Rachel or customized brand voice
+
+# ==============================================================================
+# 8. IDEMPOTENCY & DUPLICATE PREVENTION
+# ==============================================================================
+# Cache TTL in hours to prevent duplicate calendar booking or duplicate email replies
+IDEMPOTENCY_WINDOW_HOURS=72
+

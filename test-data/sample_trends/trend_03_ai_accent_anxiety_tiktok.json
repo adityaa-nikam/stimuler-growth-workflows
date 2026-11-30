@@ -1,0 +1,20 @@
+{
+  "provenance": "synthetic_fixture",
+  "fixture_id": "SYNTH-TREND-GLOBAL-003",
+  "trend_id": "TREND-RAW-003",
+  "source_platform": "SYNTHETIC_COMMUNITY_OBSERVATION",
+  "source_url": null,
+  "title": "[SYNTHETIC TEST FIXTURE] Social Discussion: Robotic Accent & Speech Cadence Anxiety",
+  "published_date": "2026-11-13T20:10:00Z",
+  "summary": "Qualitative discussion scenario around speech cadence: Non-native English speakers frequently describe feeling 'robotic' despite studying grammar rules. The topic highlights stress-timed rhythm vs syllable-timed rhythm, and the emotional hesitation users experience when speaking without objective real-time diagnostic feedback.",
+  "keywords": [
+    "stress timed rhythm",
+    "robotic English accent",
+    "accent anxiety",
+    "phoneme practice",
+    "speech cadence"
+  ],
+  "metrics": null,
+  "metrics_note": "Qualitative observation fixture for testing hesitation hook ideation; zero unverified view counts or engagement metrics fabricated.",
+  "note": "Synthetic demo observation for testing intermediate hesitation hook generation. Not a live scraped record."
+}

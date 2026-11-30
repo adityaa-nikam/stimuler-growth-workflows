@@ -1,0 +1,84 @@
+{
+  "status": "TEST_MODE_COMPLETED",
+  "workflow": "Meeting-to-Execution Automation",
+  "execution_timestamp": "2026-11-16T00:36:00Z",
+  "mode": "TEST_MODE",
+  "meeting_metadata": {
+    "meeting_id": "fireflies_mtg_982341",
+    "title": "Stimuler Growth Sprint & LatAm Dev Expansion Sync",
+    "date": "2026-11-18T10:00:00Z",
+    "idempotency_key": "idemp_fireflies_mtg_982341_2026-11-18T10:00:00Z"
+  },
+  "extracted_intelligence": {
+    "summary": "Agreed to launch a 30-developer pilot for LatAm Dev Academy's December cohort to target behavioral screen pause latency. Aditya will provide pilot licenses and onboarding by Friday, with a review sync scheduled for December 1st.",
+    "decisions": [
+      {
+        "decision": "Launch a 30-developer pilot starting Monday, November 23rd for the graduating cohort.",
+        "context": "65% of LatAm Dev Academy students fail US screening calls due to pause latency and cadence hesitation.",
+        "owner": "Akshay Akash"
+      }
+    ],
+    "action_items": [
+      {
+        "task": "Configure 30 pilot licenses, draft orientation guide, and send custom tracking link.",
+        "owner": "Aditya Sharma",
+        "deadline": "2026-11-20",
+        "priority": "high",
+        "status": "pending"
+      },
+      {
+        "task": "Coordinate 350-student December cohort schedule and select 30 pilot candidates.",
+        "owner": "Camila Rodriguez",
+        "deadline": "2026-11-23",
+        "priority": "medium",
+        "status": "pending"
+      }
+    ],
+    "calendar_events": [
+      {
+        "title": "Stimuler / LatAm Dev Academy - Pilot Review",
+        "description": "30-minute review of the 30-developer pilot metrics and student feedback.",
+        "start_datetime": "2026-12-01T16:00:00+05:30",
+        "end_datetime": "2026-12-01T16:30:00+05:30",
+        "timezone": "Asia/Kolkata",
+        "attendees": [
+          "akshay@stimuler.ai",
+          "aditya.growth@stimuler.ai",
+          "camila@latamdevacademy.com"
+        ]
+      }
+    ],
+    "follow_up_email": {
+      "subject": "Recap: Stimuler x LatAm Dev Academy Pilot Kickoff",
+      "to": [
+        "camila@latamdevacademy.com",
+        "akshay@stimuler.ai"
+      ],
+      "body": "Hi Camila,\n\nGreat speaking today. As discussed, we are excited to partner on the 30-developer pilot for your graduating engineers.\n\n**Next Steps:**\n- I will configure the 30 pilot licenses and send over the custom diagnostic link by this Friday, Nov 20.\n- Our 30-minute pilot review is scheduled for Tuesday, Dec 1 at 4:00 PM IST (7:30 AM BRT).\n\nBest,\nAditya"
+    },
+    "uncertainties": []
+  },
+  "simulated_sinks": {
+    "google_sheets": {
+      "status": "SIMULATED_ROWS_CREATED",
+      "sheet_name": "GrowthSprintTasks",
+      "rows_appended_count": 2
+    },
+    "google_calendar": {
+      "status": "SIMULATED_GCAL_EVENT_CREATED",
+      "events_scheduled_count": 1,
+      "event_summary": "Stimuler / LatAm Dev Academy - Pilot Review"
+    },
+    "gmail_draft": {
+      "status": "SIMULATED_DRAFT_CREATED",
+      "draft_subject": "Recap: Stimuler x LatAm Dev Academy Pilot Kickoff",
+      "recipients_count": 2,
+      "human_approval_required": true,
+      "auto_sent": false
+    },
+    "idempotency_ledger": {
+      "target": "n8n_data_table:ProcessedMeetings",
+      "status": "SIMULATED_LEDGER_RECORDED"
+    }
+  }
+}

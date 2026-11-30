@@ -1,0 +1,19 @@
+{
+  "provenance": "synthetic_fixture",
+  "fixture_id": "SYNTH-TREND-LATAM-001",
+  "trend_id": "TREND-RAW-001",
+  "source_platform": "SYNTHETIC_RESEARCH_FIXTURE",
+  "source_url": null,
+  "title": "[SYNTHETIC TEST FIXTURE] US Tech Nearshore Hiring in Latin America",
+  "published_date": "2026-11-12T15:30:00Z",
+  "summary": "Hypothetical scenario based on industry observations: US tech firms expanding remote engineering hiring in Brazil, Argentina, and Colombia. Technical recruiters observe that conversational English fluency and real-time architectural communication are key bottlenecks during live video screening interviews.",
+  "keywords": [
+    "LatAm remote tech",
+    "nearshore hiring",
+    "technical interview English",
+    "developer compensation"
+  ],
+  "metrics": null,
+  "metrics_note": "No unverified social or article metrics fabricated. Qualitative industry observation fixture only.",
+  "note": "Synthetic demo fixture created for testing pipeline normalization. Not an actual live trend record."
+}

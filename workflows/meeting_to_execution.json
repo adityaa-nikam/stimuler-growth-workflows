@@ -1,0 +1,608 @@
+{
+  "name": "Stimuler — Meeting-to-Execution Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "meeting-to-execution",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "node-webhook-trigger",
+      "name": "Webhook: Inbound Meeting",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        180,
+        240
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "node-manual-trigger",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        180,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "fields": {
+          "values": [
+            {
+              "name": "id",
+              "stringValue": "fireflies_mtg_982341"
+            },
+            {
+              "name": "title",
+              "stringValue": "Stimuler Growth Sprint & LatAm Dev Expansion Sync"
+            },
+            {
+              "name": "date",
+              "stringValue": "2026-11-18T10:00:00Z"
+            },
+            {
+              "name": "organizer_email",
+              "stringValue": "akshay@stimuler.ai"
+            },
+            {
+              "name": "transcript_raw",
+              "stringValue": "[00:01] Akshay: Hey everyone, thanks for hopping on. Camila, great to connect. Aditya and I wanted to discuss how Stimuler can support your graduating engineers preparing for US remote technical screens.\n[00:45] Camila: In Brazil and Argentina, 65% get filtered out during the 15-minute behavioral phone screen because of pause latency and cadence hesitation.\n[02:10] Aditya: We can set up a custom 10-question technical interview practice track inside Stimuler for your December cohort.\n[03:50] Camila: We have 350 developers. Could you provide a 30-developer pilot starting Monday, Nov 23?\n[04:30] Akshay: Absolutely. Aditya, can you own the cohort onboarding setup and send Camila the custom diagnostic link by this Friday, Nov 20?\n[05:10] Aditya: Done. I'll configure the 30 pilot licenses and send over the tracking link by Friday 5 PM IST.\n[05:40] Camila: Let's schedule a 30-minute pilot review on Tuesday, Dec 1 at 4:00 PM IST (7:30 AM BRT).\n[06:15] Akshay: Perfect. Aditya will send the calendar invite and a recap email with the pilot milestones today."
+            },
+            {
+              "name": "TEST_MODE",
+              "booleanValue": true
+            },
+            {
+              "name": "use_mock_analysis",
+              "booleanValue": true
+            }
+          ]
+        }
+      },
+      "id": "node-set-test-fixture",
+      "name": "Set Test Fixture",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalizes disparate meeting formats (Fireflies webhook, manual JSON, or raw markdown)\nconst input = $input.item.json;\n\nlet rawTranscript = \"\";\nlet title = input.title || \"Untitled Meeting\";\nlet meetingDate = input.date || new Date().toISOString();\nlet organizerEmail = input.organizer_email || null;\nlet participants = input.participants || [];\nlet testMode = input.TEST_MODE !== undefined ? input.TEST_MODE : true;\nlet useMock = input.use_mock_analysis !== undefined ? input.use_mock_analysis : true;\n\n// Handle Fireflies webhook structure: data.meeting\nconst data = input.data && input.data.meeting ? input.data.meeting : input;\n\nif (data.title) title = data.title;\nif (data.date) meetingDate = data.date;\nif (data.organizer_email) organizerEmail = data.organizer_email;\nif (data.participants) participants = data.participants;\n\nif (data.transcript && Array.isArray(data.transcript)) {\n  rawTranscript = data.transcript.map(t => `[${t.timestamp || ''}] ${t.speaker || 'Speaker'}: ${t.text || ''}`).join('\\n');\n} else if (typeof data.transcript === 'string') {\n  rawTranscript = data.transcript;\n} else if (data.transcript_raw) {\n  rawTranscript = data.transcript_raw;\n} else if (data.raw_notes) {\n  rawTranscript = data.raw_notes;\n} else if (typeof input === 'string') {\n  rawTranscript = input;\n}\n\nif (!rawTranscript || rawTranscript.trim().length === 0) {\n  return [{\n    json: {\n      is_error: true,\n      error_code: \"MISSING_TRANSCRIPT\",\n      message: \"Meeting payload must contain a valid transcript, transcript_raw, or raw_notes.\",\n      timestamp: new Date().toISOString()\n    }\n  }];\n}\n\n// Deterministic Meeting ID\nlet meetingId = data.id || `mtg_${Math.abs(title.split('').reduce((a,b)=>{a=((a<<5)-a)+b.charCodeAt(0);return a&a},0)).toString(16)}`;\n\nreturn [{\n  json: {\n    is_error: false,\n    meeting_id: meetingId,\n    meeting_title: title,\n    meeting_date: meetingDate,\n    organizer_email: organizerEmail,\n    participants: participants,\n    transcript_text: rawTranscript.trim(),\n    config: {\n      TEST_MODE: testMode,\n      TIMEZONE: \"Asia/Kolkata\",\n      LLM_PROVIDER: \"gemini\",\n      LLM_MODEL: \"gemini-3.8-flash\"\n    },\n    use_mock_analysis: useMock\n  }\n}];"
+      },
+      "id": "node-normalize-data",
+      "name": "Normalize & Validate Meeting Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.is_error }}",
+              "value2": false
+            }
+          ]
+        }
+      },
+      "id": "node-check-valid-payload",
+      "name": "Is Valid Payload?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        880,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.config.TEST_MODE || $json.use_mock_analysis }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "node-check-test-mode-llm",
+      "name": "Check Test Mode vs Live LLM",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Deterministic Analysis Engine for TEST_MODE & offline execution\nconst item = $input.item.json;\nconst transcript = item.transcript_text;\nconst title = item.meeting_title;\nconst meetingDate = item.meeting_date;\nconst mtgId = item.meeting_id;\n\nlet analysis = null;\n\nif (transcript.includes(\"LatAm Dev Academy\") || transcript.includes(\"Camila\")) {\n  analysis = {\n    meeting_id: mtgId,\n    meeting_title: title,\n    meeting_date: meetingDate,\n    summary: \"Agreed to launch a 30-developer pilot for LatAm Dev Academy's December cohort to target behavioral screen pause latency. Aditya will configure 30 licenses and onboarding by Friday, with a review sync scheduled for December 1st.\",\n    decisions: [\n      {\n        decision: \"Launch a 30-developer pilot starting Monday, November 23rd for graduating cohort.\",\n        context: \"65% of students fail US screens due to pause latency and cadence hesitation.\",\n        owner: \"Akshay Akash\"\n      }\n    ],\n    action_items: [\n      {\n        task: \"Configure 30 pilot licenses, draft orientation guide, and send custom tracking link.\",\n        owner: \"Aditya Sharma\",\n        deadline: \"2026-11-20\",\n        priority: \"high\",\n        status: \"pending\"\n      },\n      {\n        task: \"Coordinate 350-student December cohort schedule and select 30 pilot candidates.\",\n        owner: \"Camila Rodriguez\",\n        deadline: \"2026-11-23\",\n        priority: \"medium\",\n        status: \"pending\"\n      }\n    ],\n    calendar_events: [\n      {\n        title: \"Stimuler / LatAm Dev Academy - Pilot Review\",\n        description: \"30-minute review of the 30-developer pilot metrics and student feedback.\",\n        start_datetime: \"2026-12-01T16:00:00+05:30\",\n        end_datetime: \"2026-12-01T16:30:00+05:30\",\n        timezone: \"Asia/Kolkata\",\n        attendees: [\"akshay@stimuler.ai\", \"aditya.growth@stimuler.ai\", \"camila@latamdevacademy.com\"]\n      }\n    ],\n    follow_up_email: {\n      subject: \"Recap: Stimuler x LatAm Dev Academy Pilot Kickoff\",\n      to: [\"camila@latamdevacademy.com\", \"akshay@stimuler.ai\"],\n      body: \"Hi Camila,\\n\\nGreat speaking today. As discussed, we are excited to partner on the 30-developer pilot for your graduating engineers.\\n\\n**Next Steps:**\\n- I will configure the 30 pilot licenses and send over the custom diagnostic link by this Friday, Nov 20.\\n- Our 30-minute pilot review is scheduled for Tuesday, Dec 1 at 4:00 PM IST (7:30 AM BRT).\\n\\nBest,\\nAditya\"\n    },\n    uncertainties: []\n  };\n} else {\n  analysis = {\n    meeting_id: mtgId,\n    meeting_title: title,\n    meeting_date: meetingDate,\n    summary: \"Meeting transcript analyzed successfully.\",\n    decisions: [{ decision: \"Acknowledge discussions and finalize next steps.\", context: \"General sync\", owner: \"Aditya Sharma\" }],\n    action_items: [{ task: \"Review notes and follow up with participants.\", owner: \"Aditya Sharma\", deadline: null, priority: \"medium\", status: \"pending\" }],\n    calendar_events: [],\n    follow_up_email: { subject: `Recap: ${title}`, to: [], body: \"Hi team,\\n\\nMeeting recap and action items documented.\\n\\nBest,\\nAditya\" },\n    uncertainties: [\"General meeting transcript processed without specific partner tags.\"]\n  };\n}\n\nreturn [{\n  json: {\n    ...item,\n    ai_analysis: analysis\n  }\n}];"
+      },
+      "id": "node-mock-analysis",
+      "name": "Deterministic Analysis Engine (Mock/Test)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/{{ $env.GEMINI_MODEL || 'gemini-3.8-flash' }}:generateContent",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "x-goog-api-key",
+              "value": "={{ $env.GEMINI_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "contents",
+              "value": "=[{\"parts\":[{\"text\": \"You are an elite Chief of Staff at Stimuler. Analyze this meeting transcript and produce strict JSON conforming to the schema (summary, decisions, action_items, calendar_events, follow_up_email, uncertainties). Meeting Title: \" + $json.meeting_title + \"\\nMeeting Date: \" + $json.meeting_date + \"\\nTranscript:\\n\" + $json.transcript_text }]}]"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-live-gemini-llm",
+      "name": "Call Gemini API (Configurable Stable Model - gemini-3.8-flash)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1340,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Validate & Sanitize AI Output (Schema, Timezone, Idempotency, No Fake Emails)\nconst item = $input.item.json;\nlet analysis = item.ai_analysis;\n\n// If from live HTTP request, parse candidates\nif (!analysis && item.candidates && item.candidates[0]) {\n  const rawText = item.candidates[0].content.parts[0].text;\n  try {\n    const cleanJson = rawText.replace(/```json/g, '').replace(/```/g, '').trim();\n    analysis = JSON.parse(cleanJson);\n  } catch (e) {\n    return [{\n      json: {\n        is_error: true,\n        error_code: \"LLM_PARSE_ERROR\",\n        message: `Failed to parse Gemini response: ${e.message}`,\n        raw_response: rawText\n      }\n    }];\n  }\n}\n\nif (!analysis || !analysis.summary || !Array.isArray(analysis.action_items)) {\n  return [{\n    json: {\n      is_error: true,\n      error_code: \"SCHEMA_VALIDATION_FAILED\",\n      message: \"AI output is missing mandatory summary or action_items schema.\"\n    }\n  }];\n}\n\n// Guardrail: Filter invalid/fake attendee emails\nif (Array.isArray(analysis.calendar_events)) {\n  analysis.calendar_events = analysis.calendar_events.map(evt => ({\n    ...evt,\n    timezone: \"Asia/Kolkata\",\n    attendees: (evt.attendees || []).filter(e => typeof e === 'string' && e.includes('@') && e.includes('.'))\n  }));\n}\n\n// Guardrail: Filter email recipients (no fake emails)\nif (analysis.follow_up_email && Array.isArray(analysis.follow_up_email.to)) {\n  analysis.follow_up_email.to = analysis.follow_up_email.to.filter(e => typeof e === 'string' && e.includes('@') && e.includes('.'));\n}\n\nreturn [{\n  json: {\n    ...item,\n    validated_analysis: analysis,\n    idempotency_key: `idemp_${item.meeting_id}_${item.meeting_date}`,\n    sanitized_at: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "node-validate-ai-output",
+      "name": "Validate & Sanitize AI Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.config.TEST_MODE }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "node-check-test-mode-sinks",
+      "name": "Is TEST_MODE Active?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mock Sinks for Tasks, Google Calendar, and Gmail (TEST_MODE=true)\nconst item = $input.item.json;\nconst analysis = item.validated_analysis;\n\n// 1. Mock Google Sheets Task Rows\nconst mockTaskRows = analysis.action_items.map((ai, idx) => ({\n  sheet_row_id: `MOCK_SHEET_ROW_${idx + 1}`,\n  meeting_id: analysis.meeting_id,\n  task: ai.task,\n  owner: ai.owner,\n  deadline: ai.deadline || \"UNSCHEDULED\",\n  priority: ai.priority,\n  status: ai.status,\n  created_timestamp: new Date().toISOString(),\n  source: \"Meeting-to-Execution Automation (Mock)\"\n}));\n\n// 2. Mock Google Calendar Events\nconst mockCalendarEvents = (analysis.calendar_events || []).map((evt, idx) => ({\n  calendar_event_id: `mock_gcal_evt_${Math.floor(100000 + Math.random() * 900000)}`,\n  title: evt.title,\n  start_time: evt.start_datetime,\n  end_time: evt.end_datetime,\n  timezone: evt.timezone,\n  attendees: evt.attendees,\n  status: \"SIMULATED_GCAL_EVENT_CREATED\"\n}));\n\n// 3. Mock Gmail Follow-Up Draft\nconst hasRecipients = analysis.follow_up_email && analysis.follow_up_email.to && analysis.follow_up_email.to.length > 0;\nconst mockGmailDraft = {\n  draft_id: hasRecipients ? `mock_draft_${Math.floor(100000 + Math.random() * 900000)}` : null,\n  status: hasRecipients ? \"SIMULATED_DRAFT_CREATED\" : \"RETAINED_NO_KNOWN_RECIPIENT\",\n  subject: analysis.follow_up_email.subject,\n  recipients: analysis.follow_up_email.to || [],\n  body_preview: analysis.follow_up_email.body.substring(0, 150) + \"...\",\n  human_approval_required: true\n};\n\nreturn [{\n  json: {\n    ...item,\n    execution_results: {\n      tasks: mockTaskRows,\n      calendar: mockCalendarEvents,\n      email_draft: mockGmailDraft,\n      mutations_made: false,\n      mode: \"TEST_MODE\"\n    }\n  }\n}];"
+      },
+      "id": "node-mock-sinks",
+      "name": "Mock Task & Calendar & Gmail Sink",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2100,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "sheetId": "={{ $env.OPERATIONAL_SHEET_ID }}",
+        "range": "GrowthTasks!A:G",
+        "options": {}
+      },
+      "id": "node-google-sheets",
+      "name": "Create Tasks in Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2100,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "calendar": "primary",
+        "start": "={{ $json.validated_analysis.calendar_events[0].start_datetime }}",
+        "end": "={{ $json.validated_analysis.calendar_events[0].end_datetime }}",
+        "summary": "={{ $json.validated_analysis.calendar_events[0].title }}",
+        "description": "={{ $json.validated_analysis.calendar_events[0].description }}",
+        "additionalFields": {
+          "attendees": "={{ $json.validated_analysis.calendar_events[0].attendees }}"
+        }
+      },
+      "id": "node-google-calendar",
+      "name": "Create Google Calendar Event",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.2,
+      "position": [
+        2340,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "subject": "={{ $json.validated_analysis.follow_up_email.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.validated_analysis.follow_up_email.body }}",
+        "options": {
+          "toRecipients": "={{ $json.validated_analysis.follow_up_email.to.join(',') }}"
+        }
+      },
+      "id": "node-gmail-draft",
+      "name": "Create Gmail Draft (Human Review)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2580,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Final Execution Report Aggregator\nconst item = $input.item.json;\nconst analysis = item.validated_analysis;\nconst results = item.execution_results || {};\n\nconst report = {\n  status: item.config.TEST_MODE ? \"TEST_MODE_COMPLETED\" : \"SUCCESS\",\n  meeting_id: analysis.meeting_id,\n  meeting_title: analysis.meeting_title,\n  meeting_date: analysis.meeting_date,\n  timezone: item.config.TIMEZONE,\n  summary: analysis.summary,\n  metrics: {\n    decisions_count: analysis.decisions.length,\n    tasks_created_count: analysis.action_items.length,\n    calendar_events_count: (analysis.calendar_events || []).length,\n    email_draft_recipients_count: (analysis.follow_up_email.to || []).length\n  },\n  decisions: analysis.decisions,\n  action_items: analysis.action_items,\n  calendar_events: results.calendar || analysis.calendar_events,\n  follow_up_email: {\n    ...analysis.follow_up_email,\n    draft_status: results.email_draft ? results.email_draft.status : \"PENDING_HUMAN_REVIEW\"\n  },\n  uncertainties: analysis.uncertainties || [],\n  execution_timestamp: new Date().toISOString(),\n  is_test_mode: item.config.TEST_MODE\n};\n\nreturn [{\n  json: report\n}];"
+      },
+      "id": "node-execution-report",
+      "name": "Generate Execution Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2820,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Error Formatter for invalid payloads\nconst err = $input.item.json;\nreturn [{\n  json: {\n    status: \"ERROR\",\n    error_code: err.error_code || \"INVALID_PAYLOAD\",\n    message: err.message || \"Meeting processing failed validation.\",\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "node-format-error",
+      "name": "Format Error Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": "ProcessedMeetings",
+        "filter": {
+          "conditions": [
+            {
+              "field": "idempotency_key",
+              "operation": "equals",
+              "value": "={{ $json.idempotency_key || ('idemp_' + $json.meeting_id + '_' + $json.meeting_date) }}"
+            }
+          ]
+        }
+      },
+      "id": "node-check-datatable-ledger",
+      "name": "Check Idempotency Ledger (Data Table)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        820,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.idempotency_match || $json.is_duplicate || false }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "node-is-duplicate-meeting",
+      "name": "Is Already Processed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        980,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.item.json;\nreturn [{\n  json: {\n    status: \"DUPLICATE_SKIPPED\",\n    meeting_id: item.meeting_id,\n    idempotency_key: item.idempotency_key,\n    message: \"Meeting was already processed in a previous execution. External mutations bypassed.\",\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "node-duplicate-skipped-resp",
+      "name": "Duplicate Skipped Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1140,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": "ProcessedMeetings",
+        "fields": {
+          "meeting_id": "={{ $json.meeting_id }}",
+          "idempotency_key": "={{ $json.idempotency_key }}",
+          "processed_at": "={{ $json.sanitized_at }}"
+        }
+      },
+      "id": "node-record-datatable-ledger",
+      "name": "Record Meeting to Ledger (Data Table)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        2320,
+        340
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook: Inbound Meeting": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Validate Meeting Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Test Fixture",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Test Fixture": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Validate Meeting Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize & Validate Meeting Data": {
+      "main": [
+        [
+          {
+            "node": "Is Valid Payload?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Valid Payload?": {
+      "main": [
+        [
+          {
+            "node": "Check Idempotency Ledger (Data Table)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Error Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Test Mode vs Live LLM": {
+      "main": [
+        [
+          {
+            "node": "Deterministic Analysis Engine (Mock/Test)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Call Gemini API (Configurable Stable Model - gemini-3.8-flash)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deterministic Analysis Engine (Mock/Test)": {
+      "main": [
+        [
+          {
+            "node": "Validate & Sanitize AI Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate & Sanitize AI Output": {
+      "main": [
+        [
+          {
+            "node": "Is TEST_MODE Active?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is TEST_MODE Active?": {
+      "main": [
+        [
+          {
+            "node": "Mock Task & Calendar & Gmail Sink",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Tasks in Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mock Task & Calendar & Gmail Sink": {
+      "main": [
+        [
+          {
+            "node": "Generate Execution Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Tasks in Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Create Google Calendar Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Google Calendar Event": {
+      "main": [
+        [
+          {
+            "node": "Create Gmail Draft (Human Review)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Gmail Draft (Human Review)": {
+      "main": [
+        [
+          {
+            "node": "Record Meeting to Ledger (Data Table)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Idempotency Ledger (Data Table)": {
+      "main": [
+        [
+          {
+            "node": "Is Already Processed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Already Processed?": {
+      "main": [
+        [
+          {
+            "node": "Duplicate Skipped Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Test Mode vs Live LLM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Meeting to Ledger (Data Table)": {
+      "main": [
+        [
+          {
+            "node": "Generate Execution Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Gemini API (Configurable Stable Model - gemini-3.8-flash)": {
+      "main": [
+        [
+          {
+            "node": "Validate & Sanitize AI Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "saveManualExecutions": true
+  }
+}
